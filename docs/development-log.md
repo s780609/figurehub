@@ -1,5 +1,38 @@
 # FigureHub 開發紀錄
 
+## 2026-11-29
+
+### feat(mobile): 後台各頁面手機版排版
+
+**變更檔案**
+- `src/lib/useIsMobile.ts`（新增）
+- `src/app/globals.css`
+- `src/app/admin/layout.tsx`
+- `src/components/AdminNav.tsx`
+- `src/components/Modal.tsx`
+- `src/components/FigureForm.tsx`
+- `src/app/admin/figures/new/page.tsx`、`src/app/admin/figures/[id]/edit/page.tsx`
+- `src/app/admin/preorders/new/page.tsx`、`src/app/admin/preorders/[id]/edit/page.tsx`
+- `src/app/admin/page.tsx`
+- `src/components/AdminFigureList.tsx`
+- `src/app/admin/preorders/page.tsx`
+- `src/components/AdminPreorderList.tsx`
+- `src/components/PreorderMonthlyChart.tsx`
+- `src/components/PreorderTimeline.tsx`
+- `src/components/ArticleGenerator.tsx`
+- `src/components/FigureList.tsx`
+- `src/components/FigureDetail.tsx`
+
+**內容**
+- 手機斷點與 Tailwind `sm` 一致（< 640px）；新增 `useIsMobile()`（`useSyncExternalStore` + `matchMedia`）。
+- 共用：導覽列在手機隱藏重複的 FigureHub 字樣，三個分頁平均分配寬度；編輯 Modal 在手機改為全螢幕；表單卡片內距縮小，模型表單的「銷售方式 / 交易方式 / 售出狀態」改為直排；手機上的 input / select / textarea 字級固定 16px，避免 iOS Safari 聚焦時自動放大。
+- 模型列表：統計卡改為「總售出金額」整列 + 三張小卡；工具列改為「搜尋＋排序下拉」與「狀態篩選」兩列，按鈕文字不再被擠成直排；手機一律顯示卡片（隱藏表格 / 卡片切換）；卡片改為縮圖在左、售出狀態與操作按鈕移到底部，觸控按鈕加大到 36px。
+- 預購管理：統計卡改為「預購總金額」整列 + 未到貨 / 已到貨兩欄；工具列改為「搜尋＋排序」「到貨篩選」「圖表 / 進度」三列；卡片底部放到貨狀態與操作按鈕。月份圖表在手機降低高度、縮小字級，Y 軸以「萬」為單位；進度總覽月份格改三欄。
+- 手機上因沒有表格欄位標題可點，新增排序下拉選單（模型：價格、成交價、狀態、名稱；預購：到貨狀態、發售日、金額、名稱）。
+- 刊登文章：售出文 / 競標文切換鈕滿版；模型清單在手機改為名稱一行、價格與標籤第二行，避免名稱被擠掉。
+- 前台：賣場篩選列與詳情頁的銷售方式列允許換行，避免窄螢幕溢出。
+- 平板以上（≥ 640px）的版面維持不變。
+
 ## 2026-10-02
 
 ### feat(figure): 新增成交日期欄位（deal_date）
