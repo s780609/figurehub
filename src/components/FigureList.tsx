@@ -42,9 +42,9 @@ export default function FigureList({ figures, basePath = "" }: { figures: Figure
   return (
     <>
       {/* 過濾器 */}
-      <div className="mb-6 flex justify-center gap-4">
+      <div className="mb-6 flex flex-wrap justify-center gap-x-4 gap-y-2">
         <div className="flex items-center gap-2">
-          <label className="text-base text-[var(--foreground)]/60">售出狀態</label>
+          <label className="whitespace-nowrap text-base text-[var(--foreground)]/60">售出狀態</label>
           <select
             value={soldFilter}
             onChange={(e) => setSoldFilter(e.target.value as SoldFilter)}
@@ -57,7 +57,7 @@ export default function FigureList({ figures, basePath = "" }: { figures: Figure
           </select>
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-base text-[var(--foreground)]/60">銷售方式</label>
+          <label className="whitespace-nowrap text-base text-[var(--foreground)]/60">銷售方式</label>
           <select
             value={saleFilter}
             onChange={(e) => setSaleFilter(e.target.value as SaleFilter)}

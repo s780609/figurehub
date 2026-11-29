@@ -187,11 +187,11 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
   return (
     <div className="space-y-4">
       {/* 文章類型切換 */}
-      <div className="flex rounded-lg border border-[var(--card-border)] overflow-hidden w-fit">
+      <div className="flex w-full overflow-hidden rounded-lg border border-[var(--card-border)] sm:w-fit">
         <button
           type="button"
           onClick={() => { setArticleType("sell"); setSelected(getDefaultSelected(figures, "sell")); setIsManuallyEdited(false); }}
-          className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium transition-colors ${
+          className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap px-4 py-2 text-sm font-medium transition-colors sm:flex-none ${
             articleType === "sell"
               ? "bg-[var(--accent)] text-white"
               : "hover:bg-[var(--foreground)]/5"
@@ -205,7 +205,7 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
         <button
           type="button"
           onClick={() => { setArticleType("bid"); setSelected(getDefaultSelected(figures, "bid")); setIsManuallyEdited(false); }}
-          className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium transition-colors ${
+          className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap px-4 py-2 text-sm font-medium transition-colors sm:flex-none ${
             articleType === "bid"
               ? "bg-[var(--accent)] text-white"
               : "hover:bg-[var(--foreground)]/5"
@@ -221,9 +221,9 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
       {/* 兩欄佈局：左邊選模型，右邊自訂欄位 */}
       <div className="grid gap-4 lg:grid-cols-2">
         {/* 左欄：模型選擇 */}
-        <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold">
+        <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-3 sm:p-4">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="whitespace-nowrap text-sm font-semibold">
               選擇模型
               <span className="ml-2 rounded-full bg-[var(--accent)]/10 px-2 py-0.5 text-xs font-medium text-[var(--accent)]">
                 {selected.size}/{figures.length}
@@ -233,14 +233,14 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
               <button
                 type="button"
                 onClick={selectAll}
-                className="rounded-md border border-[var(--card-border)] px-2 py-1 text-xs hover:bg-[var(--foreground)]/5 transition-colors"
+                className="whitespace-nowrap rounded-md border border-[var(--card-border)] px-2.5 py-1.5 text-xs hover:bg-[var(--foreground)]/5 transition-colors sm:px-2 sm:py-1"
               >
                 全選
               </button>
               <button
                 type="button"
                 onClick={deselectAll}
-                className="rounded-md border border-[var(--card-border)] px-2 py-1 text-xs hover:bg-[var(--foreground)]/5 transition-colors"
+                className="whitespace-nowrap rounded-md border border-[var(--card-border)] px-2.5 py-1.5 text-xs hover:bg-[var(--foreground)]/5 transition-colors sm:px-2 sm:py-1"
               >
                 清除
               </button>
@@ -249,11 +249,11 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
           {figures.length === 0 ? (
             <p className="text-sm text-[var(--foreground)]/40 py-8 text-center">目前沒有未售出的模型</p>
           ) : (
-            <div className="space-y-1.5 max-h-[400px] overflow-y-auto">
+            <div className="max-h-[55vh] space-y-1.5 overflow-y-auto sm:max-h-[400px]">
               {figures.map((fig) => (
                 <label
                   key={fig.id}
-                  className={`flex items-center gap-3 rounded-lg border px-3 py-2 cursor-pointer transition-colors ${
+                  className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 cursor-pointer transition-colors sm:py-2 ${
                     selected.has(fig.id)
                       ? "border-[var(--accent)]/50 bg-[var(--accent)]/5"
                       : "border-[var(--card-border)] hover:border-[var(--accent)]/30"
@@ -263,22 +263,26 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
                     type="checkbox"
                     checked={selected.has(fig.id)}
                     onChange={() => toggle(fig.id)}
-                    className="accent-[var(--accent)]"
+                    className="h-4 w-4 shrink-0 accent-[var(--accent)]"
                   />
-                  <span className="flex-1 text-sm truncate">{fig.name}</span>
-                  <span className="text-xs text-[var(--foreground)]/50">
-                    NT${fig.price.toLocaleString()}
-                  </span>
-                  <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
-                    fig.condition === "全新未拆" ? "bg-[var(--tag-new)]" : "bg-[var(--tag-opened)]"
-                  }`}>
-                    {fig.condition}
-                  </span>
-                  <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
-                    fig.saleMethod === "競標" ? "bg-orange-500" : "bg-indigo-600"
-                  }`}>
-                    {fig.saleMethod}
-                  </span>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+                    <span className="line-clamp-2 text-sm sm:line-clamp-none sm:flex-1 sm:truncate">{fig.name}</span>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <span className="whitespace-nowrap text-xs text-[var(--foreground)]/50">
+                        NT${fig.price.toLocaleString()}
+                      </span>
+                      <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium text-white ${
+                        fig.condition === "全新未拆" ? "bg-[var(--tag-new)]" : "bg-[var(--tag-opened)]"
+                      }`}>
+                        {fig.condition}
+                      </span>
+                      <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium text-white ${
+                        fig.saleMethod === "競標" ? "bg-orange-500" : "bg-indigo-600"
+                      }`}>
+                        {fig.saleMethod}
+                      </span>
+                    </div>
+                  </div>
                 </label>
               ))}
             </div>
@@ -289,7 +293,7 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
         <div className="space-y-3">
           {articleType === "sell" ? (
             <>
-              <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4">
+              <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-3 sm:p-4">
                 <label className="mb-2 block text-sm font-semibold">說明</label>
                 <textarea
                   value={description}
@@ -298,7 +302,7 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
                   className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none transition-colors"
                 />
               </div>
-              <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4">
+              <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-3 sm:p-4">
                 <label className="mb-2 block text-sm font-semibold">備註</label>
                 <textarea
                   value={note}
@@ -310,7 +314,7 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
             </>
           ) : (
             <>
-              <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4">
+              <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-3 sm:p-4">
                 <label className="mb-2 block text-sm font-semibold">結標時間</label>
                 <input
                   type="text"
@@ -319,7 +323,7 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
                   className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none transition-colors"
                 />
               </div>
-              <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4">
+              <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-3 sm:p-4">
                 <label className="mb-2 block text-sm font-semibold">說明</label>
                 <textarea
                   value={bidDescription}
@@ -328,7 +332,7 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
                   className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none transition-colors"
                 />
               </div>
-              <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4">
+              <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-3 sm:p-4">
                 <label className="mb-2 block text-sm font-semibold">備註</label>
                 <textarea
                   value={bidNote}
@@ -343,8 +347,8 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
       </div>
 
       {/* 預覽 & 複製 */}
-      <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4">
-        <div className="mb-3 flex items-center justify-between">
+      <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-3 sm:p-4">
+        <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold">
             預覽文章
             {selectedFigures.length > 0 && (
@@ -357,7 +361,7 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
             type="button"
             onClick={handleCopy}
             disabled={selectedFigures.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-hover)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-hover)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {copied ? (
               <>
@@ -381,7 +385,7 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
               setEditedArticle(e.target.value);
               setIsManuallyEdited(true);
             }}
-            className="w-full resize-y rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-4 text-sm leading-relaxed min-h-[300px] focus:border-[var(--accent)] focus:outline-none transition-colors"
+            className="w-full resize-y rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-3 text-sm leading-relaxed min-h-[300px] focus:border-[var(--accent)] focus:outline-none transition-colors sm:p-4"
           />
         )}
       </div>

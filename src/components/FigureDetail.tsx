@@ -120,7 +120,7 @@ export default function FigureDetail({ figure, seller, backHref, backLabel }: Pr
       </div>
 
       {/* 銷售方式 Bar */}
-      <div className="mb-6 flex items-center gap-0 rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] text-base overflow-hidden">
+      <div className="mb-6 flex flex-wrap items-center gap-0 rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] text-base overflow-hidden">
         <div className="px-4 py-2.5 font-medium text-[var(--foreground)]/60">
           銷售方式
         </div>
