@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useTransition } from "react";
 import Link from "next/link";
 import type { Figure } from "@/data/figures";
 import Spinner from "./Spinner";
+import { useIsMobile } from "@/lib/useIsMobile";
 
 type SortKey =
   | "name"
@@ -20,6 +21,18 @@ type FilterTab = "all" | "unsold" | "preparing" | "sold";
 const CONDITION_ORDER: Record<string, number> = { "全新未拆": 0, "拆擺": 1 };
 const BOX_CONDITION_ORDER: Record<string, number> = { "佳": 0, "普通": 1, "差": 2, "無盒": 3 };
 const SOLD_STATUS_ORDER: Record<string, number> = { "未售出": 0, "準備中": 1, "已售出": 2 };
+
+/** 手機版沒有表格欄位標題可點，改用下拉選單排序 */
+const MOBILE_SORT_OPTIONS: [string, string][] = [
+  ["", "預設排序"],
+  ["price:asc", "價格 低→高"],
+  ["price:desc", "價格 高→低"],
+  ["dealPrice:desc", "成交價 高→低"],
+  ["dealPrice:asc", "成交價 低→高"],
+  ["soldStatus:asc", "狀態 未售出優先"],
+  ["soldStatus:desc", "狀態 已售出優先"],
+  ["name:asc", "名稱"],
+];
 
 interface Props {
   figures: Figure[];
@@ -40,6 +53,9 @@ export default function AdminFigureList({
   const [sortDir, setSortDir] = useState<SortDir>("asc");
   const [filterTab, setFilterTab] = useState<FilterTab>("all");
   const [search, setSearch] = useState("");
+  const isMobile = useIsMobile();
+  // 手機寬度一律使用卡片檢視，表格只在平板以上提供
+  const effectiveView = isMobile ? "card" : view;
 
   const filteredFigures = useMemo(() => {
     let list = figures;
@@ -108,20 +124,36 @@ export default function AdminFigureList({
 
   return (
     <>
-      {/* 工具列 */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 flex-1 min-w-0">
-          <div className="relative flex-1 max-w-[220px]">
-            <svg className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--foreground)]/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input
-              type="text"
-              placeholder="搜尋模型名稱..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] py-1.5 pl-9 pr-3 text-sm outline-none focus:border-[var(--accent)] transition-colors"
-            />
+      {/* 工具列：手機為「搜尋＋排序」與「篩選」兩列；平板以上維持單列 */}
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="flex gap-2 sm:max-w-[220px] sm:flex-1">
+            <div className="relative min-w-0 flex-1">
+              <svg className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--foreground)]/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                type="text"
+                placeholder="搜尋模型名稱..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] py-2 pl-9 pr-3 text-sm sm:py-1.5 outline-none focus:border-[var(--accent)] transition-colors"
+              />
+            </div>
+            <select
+              aria-label="排序"
+              value={sortKey ? `${sortKey}:${sortDir}` : ""}
+              onChange={(e) => {
+                const [key, dir] = e.target.value.split(":");
+                setSortKey((key || null) as SortKey | null);
+                setSortDir((dir as SortDir) || "asc");
+              }}
+              className="shrink-0 rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] px-2 py-2 text-sm outline-none focus:border-[var(--accent)] sm:hidden"
+            >
+              {MOBILE_SORT_OPTIONS.map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
           </div>
           <div className="flex rounded-lg border border-[var(--card-border)] overflow-hidden">
             {([
@@ -134,7 +166,7 @@ export default function AdminFigureList({
                 key={key}
                 type="button"
                 onClick={() => setFilterTab(key as FilterTab)}
-                className={`px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`flex-1 whitespace-nowrap px-3 py-2 text-xs font-medium transition-colors sm:flex-none sm:py-1.5 ${
                   filterTab === key
                     ? "bg-[var(--accent)] text-white"
                     : "hover:bg-[var(--foreground)]/5"
@@ -146,11 +178,11 @@ export default function AdminFigureList({
             ))}
           </div>
         </div>
-        <div className="flex rounded-lg border border-[var(--card-border)] overflow-hidden">
+        <div className="hidden overflow-hidden rounded-lg border border-[var(--card-border)] sm:flex">
           <button
             type="button"
             onClick={() => changeView("table")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium transition-colors ${
+            className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-sm font-medium transition-colors ${
               view === "table" ? "bg-[var(--accent)] text-white" : "hover:bg-[var(--foreground)]/5"
             }`}
           >
@@ -162,7 +194,7 @@ export default function AdminFigureList({
           <button
             type="button"
             onClick={() => changeView("card")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium transition-colors ${
+            className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-sm font-medium transition-colors ${
               view === "card" ? "bg-[var(--accent)] text-white" : "hover:bg-[var(--foreground)]/5"
             }`}
           >
@@ -181,7 +213,7 @@ export default function AdminFigureList({
       )}
 
       {/* 表格模式 */}
-      {view === "table" && sortedFigures.length > 0 && (
+      {effectiveView === "table" && sortedFigures.length > 0 && (
         <div className="overflow-x-auto rounded-lg border border-[var(--card-border)]">
           <table className="min-w-[800px] w-full text-left text-sm">
             <thead className="border-b border-[var(--card-border)] bg-[var(--card-bg)]">
@@ -261,50 +293,48 @@ export default function AdminFigureList({
         </div>
       )}
 
-      {/* 卡片模式 */}
-      {view === "card" && sortedFigures.length > 0 && (
+      {/* 卡片模式：縮圖在左、資訊在右，底部放狀態與操作 */}
+      {effectiveView === "card" && sortedFigures.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2">
-          {sortedFigures.map((fig) => (
-            <div key={fig.id} className="flex flex-col rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] overflow-hidden">
-              <div className="flex flex-1">
-                <div className="flex-1 p-4">
-                  <div className="mb-2 flex items-start justify-between gap-2">
-                    <h3 className="font-medium leading-snug text-sm">{fig.name}</h3>
-                    <SoldStatusBadge figId={fig.id} soldStatus={fig.soldStatus} cycleAction={cycleSoldStatusAction} />
-                  </div>
-                  <div className="mb-2 text-lg font-bold text-[var(--accent)]">
-                    NT${fig.price.toLocaleString()}
-                    {fig.dealPrice != null && fig.dealPrice !== fig.price && (
-                      <span className="ml-2 text-sm font-normal text-[var(--foreground)]/40">成交 NT${fig.dealPrice.toLocaleString()}</span>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    <ConditionBadge condition={fig.condition} />
-                    <span className="inline-block rounded-full border border-[var(--card-border)] px-2 py-0.5 text-xs text-[var(--foreground)]/60">{fig.boxCondition}</span>
-                    <SaleMethodBadge figId={fig.id} saleMethod={fig.saleMethod} cycleAction={cycleSaleMethodAction} />
-                    <span className="inline-block rounded-full border border-[var(--card-border)] px-2 py-0.5 text-xs text-[var(--foreground)]/60">{fig.shippingMethod}</span>
+          {sortedFigures.map((fig) => {
+            const cover = fig.media.find((m) => m.type === "image");
+            return (
+              <div key={fig.id} className="flex flex-col overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)]">
+                <div className="flex flex-1 gap-3 p-3 sm:p-4">
+                  {cover && (
+                    <div className="h-20 w-20 shrink-0 overflow-hidden rounded-md bg-neutral-100 dark:bg-neutral-800 sm:h-24 sm:w-24">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={cover.url} alt={fig.name} className="h-full w-full object-cover" loading="lazy" />
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <h3 className="line-clamp-2 text-sm font-medium leading-snug">{fig.name}</h3>
+                    <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                      <span className="text-lg font-bold text-[var(--accent)]">NT${fig.price.toLocaleString()}</span>
+                      {fig.dealPrice != null && fig.dealPrice !== fig.price && (
+                        <span className="whitespace-nowrap text-xs text-[var(--foreground)]/50">成交 NT${fig.dealPrice.toLocaleString()}</span>
+                      )}
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      <ConditionBadge condition={fig.condition} />
+                      <span className="inline-block whitespace-nowrap rounded-full border border-[var(--card-border)] px-2 py-0.5 text-xs text-[var(--foreground)]/60">{fig.boxCondition}</span>
+                      <SaleMethodBadge figId={fig.id} saleMethod={fig.saleMethod} cycleAction={cycleSaleMethodAction} />
+                      <span className="inline-block whitespace-nowrap rounded-full border border-[var(--card-border)] px-2 py-0.5 text-xs text-[var(--foreground)]/60">{fig.shippingMethod}</span>
+                    </div>
                   </div>
                 </div>
-                {fig.media.find((m) => m.type === "image") && (
-                  <div className="w-24 shrink-0 flex items-center justify-center bg-neutral-100 dark:bg-neutral-800">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={fig.media.find((m) => m.type === "image")!.url}
-                      alt={fig.name}
-                      className="h-full w-full object-contain"
-                      loading="lazy"
-                    />
+                <div className="flex items-center justify-between gap-2 border-t border-[var(--card-border)] px-3 py-1.5">
+                  <SoldStatusBadge figId={fig.id} soldStatus={fig.soldStatus} cycleAction={cycleSoldStatusAction} />
+                  <div className="flex items-center gap-1">
+                    <Link href={`/admin/figures/${fig.id}/edit`} className="inline-flex h-9 w-9 items-center justify-center rounded-md text-[var(--foreground)]/50 transition-colors hover:bg-[var(--foreground)]/5 hover:text-[var(--accent)] sm:h-8 sm:w-8" title="編輯">
+                      <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" /></svg>
+                    </Link>
+                    <DeleteButton id={fig.id} deleteAction={deleteAction} className="h-9 w-9 sm:h-8 sm:w-8" />
                   </div>
-                )}
+                </div>
               </div>
-              <div className="flex items-center justify-end gap-1 border-t border-[var(--card-border)] px-3 py-2">
-                <Link href={`/admin/figures/${fig.id}/edit`} className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--foreground)]/50 hover:text-[var(--accent)] transition-colors" title="編輯">
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" /></svg>
-                </Link>
-                <DeleteButton id={fig.id} deleteAction={deleteAction} />
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </>
@@ -313,7 +343,7 @@ export default function AdminFigureList({
 
 function ConditionBadge({ condition }: { condition: string }) {
   return (
-    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
+    <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium text-white ${
       condition === "全新未拆" ? "bg-[var(--tag-new)]" : "bg-[var(--tag-opened)]"
     }`}>
       {condition}
@@ -329,7 +359,7 @@ function SaleMethodBadge({ figId, saleMethod, cycleAction }: { figId: string; sa
       onClick={() => startTransition(() => cycleAction(figId))}
       disabled={pending}
       title="點擊切換銷售方式"
-      className={`inline-block cursor-pointer rounded-full px-2 py-0.5 text-xs font-medium text-white transition-opacity hover:opacity-80 disabled:cursor-wait disabled:opacity-50 ${
+      className={`inline-block cursor-pointer whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium text-white transition-opacity hover:opacity-80 disabled:cursor-wait disabled:opacity-50 ${
         saleMethod === "競標" ? "bg-orange-500" : "bg-indigo-600"
       }`}
     >
@@ -352,7 +382,7 @@ function SoldStatusBadge({ figId, soldStatus, cycleAction }: { figId: string; so
       onClick={() => startTransition(() => cycleAction(figId))}
       disabled={pending}
       title="點擊切換售出狀態"
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium transition-opacity hover:opacity-80 disabled:cursor-wait disabled:opacity-50 ${config.bg}`}
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium transition-opacity hover:opacity-80 disabled:cursor-wait disabled:opacity-50 ${config.bg}`}
     >
       <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={config.icon} />
@@ -362,7 +392,7 @@ function SoldStatusBadge({ figId, soldStatus, cycleAction }: { figId: string; so
   );
 }
 
-function DeleteButton({ id, deleteAction }: { id: string; deleteAction: (id: string) => Promise<void> }) {
+function DeleteButton({ id, deleteAction, className = "h-7 w-7" }: { id: string; deleteAction: (id: string) => Promise<void>; className?: string }) {
   const [pending, setPending] = useState(false);
   const handleDelete = async () => {
     if (!confirm("確定要刪除這筆模型資料嗎？")) return;
@@ -374,7 +404,7 @@ function DeleteButton({ id, deleteAction }: { id: string; deleteAction: (id: str
       type="button"
       onClick={handleDelete}
       disabled={pending}
-      className="inline-flex items-center justify-center h-7 w-7 rounded-md hover:bg-red-500/10 text-[var(--foreground)]/50 hover:text-red-500 transition-colors disabled:opacity-50"
+      className={`inline-flex items-center justify-center ${className} rounded-md hover:bg-red-500/10 text-[var(--foreground)]/50 hover:text-red-500 transition-colors disabled:opacity-50`}
       title="刪除"
     >
       {pending ? <Spinner className="h-3.5 w-3.5" /> : (
