@@ -83,7 +83,7 @@ export default function PreorderTimeline({ preorders }: Props) {
   }
 
   return (
-    <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4">
+    <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-3 sm:p-4">
       {/* 標題列 + 年份選擇 */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -95,13 +95,13 @@ export default function PreorderTimeline({ preorders }: Props) {
             <span className="ml-1 font-bold text-amber-500">NT${yearTotal.amount.toLocaleString()}</span>
           </p>
         </div>
-        <div className="flex rounded-lg border border-[var(--card-border)] overflow-hidden text-sm">
+        <div className="flex max-w-full overflow-x-auto rounded-lg border border-[var(--card-border)] text-sm">
           {years.map((y) => (
             <button
               key={y}
               type="button"
               onClick={() => { setSelectedYear(y); setExpandedMonth(null); }}
-              className={`px-4 py-1.5 font-medium transition-colors ${
+              className={`shrink-0 px-4 py-1.5 font-medium transition-colors ${
                 selectedYear === y
                   ? "bg-[var(--accent)] text-white"
                   : "hover:bg-[var(--accent)]/10"
@@ -114,7 +114,7 @@ export default function PreorderTimeline({ preorders }: Props) {
       </div>
 
       {/* 12 月份 Grid */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-4 lg:grid-cols-6">
         {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
           const items = monthData.get(m) || [];
           const count = items.length;
@@ -128,7 +128,7 @@ export default function PreorderTimeline({ preorders }: Props) {
               key={m}
               type="button"
               onClick={() => hasData && toggleMonth(m)}
-              className={`relative flex flex-col rounded-lg border p-3 text-left transition-all ${
+              className={`relative flex min-w-0 flex-col rounded-lg border p-2.5 text-left transition-all sm:p-3 ${
                 hasData
                   ? isExpanded
                     ? "border-[var(--accent)] bg-[var(--accent)]/10 shadow-md"
@@ -144,7 +144,7 @@ export default function PreorderTimeline({ preorders }: Props) {
                   <span className="mt-1 text-lg font-bold text-[var(--accent)]">
                     {count}<span className="text-xs font-normal ml-0.5">筆</span>
                   </span>
-                  <span className="text-xs text-[var(--foreground)]/60">
+                  <span className="truncate text-xs text-[var(--foreground)]/60">
                     NT${amount.toLocaleString()}
                   </span>
                   {/* 金額比例條 */}
@@ -165,7 +165,7 @@ export default function PreorderTimeline({ preorders }: Props) {
 
       {/* 展開的月份明細 */}
       {expandedMonth !== null && (monthData.get(expandedMonth) || []).length > 0 && (
-        <div className="mt-4 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent)]/5 p-4 animate-in fade-in duration-200">
+        <div className="mt-4 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent)]/5 p-3 animate-in fade-in duration-200 sm:p-4">
           <h3 className="mb-3 text-sm font-bold text-[var(--accent)]">
             {selectedYear} 年 {MONTH_LABELS[expandedMonth - 1]} — 未到貨模型
           </h3>
@@ -186,13 +186,13 @@ export default function PreorderTimeline({ preorders }: Props) {
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  <span className="text-base font-bold text-[var(--accent)]">
+                <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+                  <span className="whitespace-nowrap text-base font-bold text-[var(--accent)]">
                     NT${p.price.toLocaleString()}
                   </span>
                   <Link
                     href={`/admin/preorders/${p.id}/edit`}
-                    className="rounded bg-[var(--accent)] px-2.5 py-1 text-xs font-bold text-white hover:opacity-80 transition-colors"
+                    className="whitespace-nowrap rounded bg-[var(--accent)] px-2.5 py-1 text-xs font-bold text-white hover:opacity-80 transition-colors"
                   >
                     查看
                   </Link>

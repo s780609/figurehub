@@ -5,10 +5,23 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import type { PreorderFigure } from "@/data/preorders";
 import Spinner from "./Spinner";
+import { useIsMobile } from "@/lib/useIsMobile";
 
 type SortKey = "name" | "releaseDate" | "price" | "store" | "platform" | "arrived";
 type SortDir = "asc" | "desc";
 type FilterTab = "all" | "unshipped" | "shipped";
+
+/** 手機版沒有表格欄位標題可點，改用下拉選單排序 */
+const MOBILE_SORT_OPTIONS: [string, string][] = [
+  ["arrived:asc", "未到貨優先"],
+  ["arrived:desc", "已到貨優先"],
+  ["releaseDate:asc", "發售日 舊→新"],
+  ["releaseDate:desc", "發售日 新→舊"],
+  ["price:desc", "金額 高→低"],
+  ["price:asc", "金額 低→高"],
+  ["name:asc", "名稱"],
+  ["", "建立順序"],
+];
 
 const PreorderMonthlyChart = dynamic(
   () => import("@/components/PreorderMonthlyChart"),
@@ -35,6 +48,9 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
   const [sortDir, setSortDir] = useState<SortDir>("asc");
   const [filterTab, setFilterTab] = useState<FilterTab>("all");
   const [search, setSearch] = useState("");
+  const isMobile = useIsMobile();
+  // 手機寬度一律使用卡片檢視，表格只在平板以上提供
+  const effectiveView = isMobile ? "card" : view;
 
   const totalPrice = preorders.reduce((sum, p) => sum + p.price, 0);
   const shippedCount = preorders.filter(p => p.arrived).length;
@@ -103,47 +119,63 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
   return (
     <>
       {/* 統計卡片 */}
-      <div className="mb-4 grid grid-cols-3 gap-3">
-        <div className="rounded-lg bg-[var(--card-bg)] p-3.5">
-          <p className="mb-1 flex items-center gap-1.5 text-xs text-[var(--foreground)]/50">
+      <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+        <div className="col-span-2 min-w-0 rounded-lg bg-[var(--card-bg)] p-3.5 sm:col-span-1">
+          <p className="mb-1 flex items-center gap-1.5 whitespace-nowrap text-xs text-[var(--foreground)]/50">
             <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2v16z" /></svg>
             預購總金額
           </p>
-          <p className="text-xl font-bold text-[var(--accent)]">NT${totalPrice.toLocaleString()}</p>
+          <p className="truncate text-2xl font-bold text-[var(--accent)] sm:text-xl">NT${totalPrice.toLocaleString()}</p>
           <p className="mt-1 text-xs text-[var(--foreground)]/40">{preorders.length} 件預購</p>
         </div>
-        <div className="rounded-lg bg-[var(--card-bg)] p-3.5">
-          <p className="mb-1 flex items-center gap-1.5 text-xs text-[var(--foreground)]/50">
+        <div className="min-w-0 rounded-lg bg-[var(--card-bg)] p-3 sm:p-3.5">
+          <p className="mb-1 flex items-center gap-1.5 whitespace-nowrap text-xs text-[var(--foreground)]/50">
             <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             未到貨
           </p>
-          <p className="text-xl font-bold text-amber-500">NT${unshippedPrice.toLocaleString()}</p>
+          <p className="truncate text-lg font-bold text-amber-500 sm:text-xl">NT${unshippedPrice.toLocaleString()}</p>
           <p className="mt-1 text-xs text-[var(--foreground)]/40">{unshippedCount} 件等待中</p>
         </div>
-        <div className="rounded-lg bg-[var(--card-bg)] p-3.5">
-          <p className="mb-1 flex items-center gap-1.5 text-xs text-[var(--foreground)]/50">
+        <div className="min-w-0 rounded-lg bg-[var(--card-bg)] p-3 sm:p-3.5">
+          <p className="mb-1 flex items-center gap-1.5 whitespace-nowrap text-xs text-[var(--foreground)]/50">
             <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             已到貨
           </p>
-          <p className="text-xl font-bold text-emerald-500">NT${shippedPrice.toLocaleString()}</p>
+          <p className="truncate text-lg font-bold text-emerald-500 sm:text-xl">NT${shippedPrice.toLocaleString()}</p>
           <p className="mt-1 text-xs text-[var(--foreground)]/40">{shippedCount} 件已完成</p>
         </div>
       </div>
 
-      {/* 工具列 */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 flex-1 min-w-0">
-          <div className="relative flex-1 max-w-[220px]">
-            <svg className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--foreground)]/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input
-              type="text"
-              placeholder="搜尋預購名稱..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] py-1.5 pl-9 pr-3 text-sm outline-none focus:border-[var(--accent)] transition-colors"
-            />
+      {/* 工具列：手機為「搜尋＋排序」「篩選」「圖表/進度」三列；平板以上維持單列 */}
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="flex gap-2 sm:max-w-[220px] sm:flex-1">
+            <div className="relative min-w-0 flex-1">
+              <svg className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--foreground)]/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                type="text"
+                placeholder="搜尋預購名稱..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] py-2 pl-9 pr-3 text-sm sm:py-1.5 outline-none focus:border-[var(--accent)] transition-colors"
+              />
+            </div>
+            <select
+              aria-label="排序"
+              value={sortKey ? `${sortKey}:${sortDir}` : ""}
+              onChange={(e) => {
+                const [key, dir] = e.target.value.split(":");
+                setSortKey((key || null) as SortKey | null);
+                setSortDir((dir as SortDir) || "asc");
+              }}
+              className="shrink-0 rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] px-2 py-2 text-sm outline-none focus:border-[var(--accent)] sm:hidden"
+            >
+              {MOBILE_SORT_OPTIONS.map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
           </div>
           <div className="flex rounded-lg border border-[var(--card-border)] overflow-hidden">
             {([
@@ -155,7 +187,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
                 key={key}
                 type="button"
                 onClick={() => setFilterTab(key as FilterTab)}
-                className={`px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`flex-1 whitespace-nowrap px-3 py-2 text-xs font-medium transition-colors sm:flex-none sm:py-1.5 ${
                   filterTab === key
                     ? "bg-[var(--accent)] text-white"
                     : "hover:bg-[var(--foreground)]/5"
@@ -171,7 +203,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
           <button
             type="button"
             onClick={() => setShowChart(!showChart)}
-            className={`flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+            className={`flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors sm:flex-none sm:py-1.5 ${
               showChart
                 ? "border-[var(--accent)] bg-[var(--accent)] text-white"
                 : "border-[var(--card-border)] hover:bg-[var(--foreground)]/5"
@@ -185,7 +217,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
           <button
             type="button"
             onClick={() => setShowTimeline(!showTimeline)}
-            className={`flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+            className={`flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors sm:flex-none sm:py-1.5 ${
               showTimeline
                 ? "border-amber-500 bg-amber-500 text-white"
                 : "border-[var(--card-border)] hover:bg-[var(--foreground)]/5"
@@ -196,11 +228,11 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
             </svg>
             進度
           </button>
-          <div className="flex rounded-lg border border-[var(--card-border)] overflow-hidden">
+          <div className="hidden overflow-hidden rounded-lg border border-[var(--card-border)] sm:flex">
             <button
               type="button"
               onClick={() => changeView("table")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium transition-colors ${
+              className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-sm font-medium transition-colors ${
                 view === "table" ? "bg-[var(--accent)] text-white" : "hover:bg-[var(--foreground)]/5"
               }`}
             >
@@ -212,7 +244,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
             <button
               type="button"
               onClick={() => changeView("card")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium transition-colors ${
+              className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-sm font-medium transition-colors ${
                 view === "card" ? "bg-[var(--accent)] text-white" : "hover:bg-[var(--foreground)]/5"
               }`}
             >
@@ -246,7 +278,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
       )}
 
       {/* 表格模式 */}
-      {view === "table" && sortedPreorders.length > 0 && (
+      {effectiveView === "table" && sortedPreorders.length > 0 && (
         <div className="overflow-x-auto rounded-lg border border-[var(--card-border)]">
           <table className="min-w-[700px] w-full text-left text-sm">
             <thead className="border-b border-[var(--card-border)] bg-[var(--card-bg)]">
@@ -317,36 +349,36 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
         </div>
       )}
 
-      {/* 卡片模式 */}
-      {view === "card" && sortedPreorders.length > 0 && (
+      {/* 卡片模式：底部放到貨狀態與操作 */}
+      {effectiveView === "card" && sortedPreorders.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2">
           {sortedPreorders.map((p) => (
-            <div key={p.id} className="flex flex-col rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] overflow-hidden">
-              <div className="flex-1 p-4">
-                <div className="mb-2 flex items-start justify-between gap-2">
-                  <h3 className="font-medium leading-snug text-sm">{p.name}</h3>
-                  <ArrivedToggle id={p.id} arrived={p.arrived} toggleAction={toggleArrivedAction} />
-                </div>
-                <div className="mb-2 text-lg font-bold text-[var(--accent)]">
+            <div key={p.id} className="flex flex-col overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)]">
+              <div className="flex-1 p-3 sm:p-4">
+                <h3 className="line-clamp-2 text-sm font-medium leading-snug">{p.name}</h3>
+                <div className="mt-1 text-lg font-bold text-[var(--accent)]">
                   NT${p.price.toLocaleString()}
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--card-border)] px-2 py-0.5 text-xs text-[var(--foreground)]/60">
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[var(--card-border)] px-2 py-0.5 text-xs text-[var(--foreground)]/60">
                     <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                     {p.releaseDate}
                   </span>
-                  <span className="inline-block rounded-full border border-[var(--card-border)] px-2 py-0.5 text-xs text-[var(--foreground)]/60">{p.store}</span>
-                  <span className="inline-block rounded-full border border-[var(--card-border)] px-2 py-0.5 text-xs text-[var(--foreground)]/60">{p.platform}</span>
+                  <span className="inline-block whitespace-nowrap rounded-full border border-[var(--card-border)] px-2 py-0.5 text-xs text-[var(--foreground)]/60">{p.store}</span>
+                  <span className="inline-block whitespace-nowrap rounded-full border border-[var(--card-border)] px-2 py-0.5 text-xs text-[var(--foreground)]/60">{p.platform}</span>
                 </div>
               </div>
-              <div className="flex items-center justify-end gap-1 border-t border-[var(--card-border)] px-3 py-2">
-                <Link href={`/admin/preorders/${p.id}/edit`} className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--foreground)]/50 hover:text-[var(--accent)] transition-colors" title="編輯">
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" /></svg>
-                </Link>
-                <Link href={`/admin/figures/new?fromPreorder=${p.id}`} className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--foreground)]/50 hover:text-emerald-500 transition-colors" title="複製到模型列表">
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" /></svg>
-                </Link>
-                <DeleteButton id={p.id} deleteAction={deleteAction} />
+              <div className="flex items-center justify-between gap-2 border-t border-[var(--card-border)] px-3 py-1.5">
+                <ArrivedToggle id={p.id} arrived={p.arrived} toggleAction={toggleArrivedAction} />
+                <div className="flex items-center gap-1">
+                  <Link href={`/admin/preorders/${p.id}/edit`} className="inline-flex h-9 w-9 items-center justify-center rounded-md text-[var(--foreground)]/50 transition-colors hover:bg-[var(--foreground)]/5 hover:text-[var(--accent)] sm:h-8 sm:w-8" title="編輯">
+                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" /></svg>
+                  </Link>
+                  <Link href={`/admin/figures/new?fromPreorder=${p.id}`} className="inline-flex h-9 w-9 items-center justify-center rounded-md text-[var(--foreground)]/50 transition-colors hover:bg-[var(--foreground)]/5 hover:text-emerald-500 sm:h-8 sm:w-8" title="複製到模型列表">
+                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" /></svg>
+                  </Link>
+                  <DeleteButton id={p.id} deleteAction={deleteAction} className="h-9 w-9 sm:h-8 sm:w-8" />
+                </div>
               </div>
             </div>
           ))}
@@ -368,7 +400,7 @@ function ArrivedToggle({ id, arrived, toggleAction }: { id: string; arrived: boo
         setLoading(false);
       }}
       title="點擊切換到貨狀態"
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium transition-opacity hover:opacity-80 ${
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium transition-opacity hover:opacity-80 ${
         arrived
           ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
           : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
@@ -390,7 +422,7 @@ function ArrivedToggle({ id, arrived, toggleAction }: { id: string; arrived: boo
   );
 }
 
-function DeleteButton({ id, deleteAction }: { id: string; deleteAction: (id: string) => Promise<void> }) {
+function DeleteButton({ id, deleteAction, className = "h-7 w-7" }: { id: string; deleteAction: (id: string) => Promise<void>; className?: string }) {
   const [pending, setPending] = useState(false);
   const handleDelete = async () => {
     if (!confirm("確定要刪除這筆預購模型資料嗎？")) return;
@@ -402,7 +434,7 @@ function DeleteButton({ id, deleteAction }: { id: string; deleteAction: (id: str
       type="button"
       onClick={handleDelete}
       disabled={pending}
-      className="inline-flex items-center justify-center h-7 w-7 rounded-md hover:bg-red-500/10 text-[var(--foreground)]/50 hover:text-red-500 transition-colors disabled:opacity-50"
+      className={`inline-flex items-center justify-center ${className} rounded-md hover:bg-red-500/10 text-[var(--foreground)]/50 hover:text-red-500 transition-colors disabled:opacity-50`}
       title="刪除"
     >
       {pending ? <Spinner className="h-3.5 w-3.5" /> : (

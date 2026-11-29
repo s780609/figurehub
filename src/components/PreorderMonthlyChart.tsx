@@ -12,6 +12,7 @@ import {
   Cell,
 } from "recharts";
 import type { PreorderFigure } from "@/data/preorders";
+import { useIsMobile } from "@/lib/useIsMobile";
 
 type FilterMode = "all" | "unshipped" | "shipped";
 
@@ -21,6 +22,7 @@ interface Props {
 
 export default function PreorderMonthlyChart({ preorders }: Props) {
   const [filter, setFilter] = useState<FilterMode>("all");
+  const isMobile = useIsMobile();
 
   const filtered =
     filter === "all"
@@ -55,8 +57,8 @@ export default function PreorderMonthlyChart({ preorders }: Props) {
   ];
 
   return (
-    <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4">
-      <div className="mb-4 flex items-center justify-between">
+    <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-3 sm:p-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-bold">每月預購金額</h2>
         <div className="flex rounded-lg border border-[var(--card-border)] overflow-hidden text-sm">
           {([["all", "全部"], ["unshipped", "未到貨"], ["shipped", "已到貨"]] as const).map(([key, label]) => (
@@ -64,7 +66,7 @@ export default function PreorderMonthlyChart({ preorders }: Props) {
               key={key}
               type="button"
               onClick={() => setFilter(key)}
-              className={`px-3 py-1.5 font-medium transition-colors ${
+              className={`whitespace-nowrap px-3 py-1.5 font-medium transition-colors ${
                 filter === key
                   ? key === "shipped"
                     ? "bg-emerald-600 text-white"
@@ -79,23 +81,27 @@ export default function PreorderMonthlyChart({ preorders }: Props) {
           ))}
         </div>
       </div>
-      <div className="h-[350px] w-full">
+      <div className="h-[260px] w-full sm:h-[350px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={data}
-            margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
+            margin={isMobile ? { top: 5, right: 4, left: -8, bottom: 0 } : { top: 5, right: 20, left: 10, bottom: 5 }}
           >
             <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
             <XAxis
               dataKey="month"
-              tick={{ fontSize: 12 }}
+              tick={{ fontSize: isMobile ? 10 : 12 }}
               angle={-45}
               textAnchor="end"
               height={60}
             />
             <YAxis
-              tick={{ fontSize: 12 }}
-              tickFormatter={(v: number) => `$${v.toLocaleString()}`}
+              tick={{ fontSize: isMobile ? 10 : 12 }}
+              width={isMobile ? 44 : 60}
+              tickFormatter={(v: number) =>
+                // 手機寬度以「萬」為單位，避免 Y 軸標籤吃掉圖表寬度
+                isMobile && v >= 10000 ? `${(v / 10000).toLocaleString()}萬` : `$${v.toLocaleString()}`
+              }
             />
             <Tooltip
               formatter={(value) => [

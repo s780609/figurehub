@@ -25,8 +25,8 @@ export default async function PreordersPage() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="flex items-baseline gap-2 text-xl font-bold">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h1 className="flex items-baseline gap-2 whitespace-nowrap text-xl font-bold">
           預購管理
           <span className="rounded-full bg-[var(--accent)]/10 px-2.5 py-0.5 text-xs font-medium text-[var(--accent)]">
             {preorders.length}
@@ -34,7 +34,7 @@ export default async function PreordersPage() {
         </h1>
         <Link
           href="/admin/preorders/new"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-5 py-2 text-sm font-medium text-white hover:bg-[var(--accent-hover)] transition-colors"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-hover)] transition-colors sm:px-5"
         >
           <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
