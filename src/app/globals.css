@@ -30,6 +30,15 @@ body {
   font-family: "Microsoft JhengHei", "微軟正黑體", system-ui, -apple-system, sans-serif;
 }
 
+/* 手機版：表單欄位至少 16px，避免 iOS Safari 聚焦時自動放大畫面（未分層樣式優先於 Tailwind utilities） */
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 /* 骨架脈衝動畫 */
 .skeleton-pulse {
   background: linear-gradient(

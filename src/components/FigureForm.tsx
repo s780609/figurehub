@@ -271,7 +271,7 @@ export default function FigureForm({ action, figure, initial }: Props) {
       </div>
 
       {/* 銷售方式 & 交易方式 & 售出狀態 */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div>
           <label htmlFor="saleMethod" className="mb-1 block text-base font-medium">
             銷售方式 *

@@ -27,8 +27,8 @@ export default async function EditPreorderPage({ params }: Props) {
       >
         &larr; 回到列表
       </Link>
-      <h1 className="mb-6 text-xl font-bold">編輯預購模型</h1>
-      <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] p-6">
+      <h1 className="mb-4 text-xl font-bold sm:mb-6">編輯預購模型</h1>
+      <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] p-4 sm:p-6">
         <PreorderForm action={updateWithId} preorder={preorder} />
       </div>
     </div>

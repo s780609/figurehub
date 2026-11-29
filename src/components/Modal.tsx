@@ -28,7 +28,7 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 sm:items-center sm:p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) router.back();
       }}
@@ -37,10 +37,10 @@ export default function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="flex max-h-[92vh] w-full max-w-4xl flex-col rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] shadow-2xl"
+        className="flex h-[100dvh] w-full max-w-4xl flex-col border-[var(--card-border)] bg-[var(--card-bg)] shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-xl sm:border"
       >
-        <div className="flex items-center justify-between border-b border-[var(--card-border)] px-6 py-4">
-          <h2 className="text-xl font-bold">{title}</h2>
+        <div className="flex items-center justify-between border-b border-[var(--card-border)] px-4 py-3 sm:px-6 sm:py-4">
+          <h2 className="text-lg font-bold sm:text-xl">{title}</h2>
           <button
             type="button"
             onClick={() => router.back()}
@@ -50,7 +50,7 @@ export default function Modal({
             &times;
           </button>
         </div>
-        <div className="overflow-y-auto p-6">{children}</div>
+        <div className="flex-1 overflow-y-auto overscroll-contain p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6">{children}</div>
       </div>
     </div>
   );

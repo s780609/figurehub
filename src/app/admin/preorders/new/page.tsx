@@ -16,8 +16,8 @@ export default async function NewPreorderPage() {
       >
         &larr; 回到列表
       </Link>
-      <h1 className="mb-6 text-xl font-bold">新增預購模型</h1>
-      <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] p-6">
+      <h1 className="mb-4 text-xl font-bold sm:mb-6">新增預購模型</h1>
+      <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] p-4 sm:p-6">
         <PreorderForm action={createPreorder} />
       </div>
     </div>

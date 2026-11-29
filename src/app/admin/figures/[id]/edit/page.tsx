@@ -28,8 +28,8 @@ export default async function EditFigurePage({ params }: Props) {
       >
         &larr; 回到列表
       </Link>
-      <h1 className="mb-6 text-xl font-bold">編輯模型</h1>
-      <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] p-6">
+      <h1 className="mb-4 text-xl font-bold sm:mb-6">編輯模型</h1>
+      <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] p-4 sm:p-6">
         <FigureForm action={updateWithId} figure={figure} />
       </div>
     </div>

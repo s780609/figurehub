@@ -27,13 +27,13 @@ export default async function NewFigurePage({ searchParams }: Props) {
       >
         &larr; 回到列表
       </Link>
-      <h1 className="mb-6 text-xl font-bold">新增模型</h1>
+      <h1 className="mb-4 text-xl font-bold sm:mb-6">新增模型</h1>
       {initial && (
         <p className="mb-4 text-base text-[var(--foreground)]/60">
           已從預購模型帶入名稱與價格，請確認其餘欄位後新增。
         </p>
       )}
-      <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] p-6">
+      <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] p-4 sm:p-6">
         <FigureForm action={createFigure} initial={initial} />
       </div>
     </div>

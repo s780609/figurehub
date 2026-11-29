@@ -43,8 +43,9 @@ export default function AdminNav() {
   };
 
   return (
-    <nav className="mb-6 flex items-center gap-2 rounded-xl bg-[var(--card-bg)] px-4 py-2.5">
-      <span className="mr-auto text-base font-bold">
+    <nav className="mb-4 flex items-center gap-1 rounded-xl bg-[var(--card-bg)] p-1.5 sm:mb-6 sm:gap-2 sm:px-4 sm:py-2.5">
+      {/* 手機版頂部已有 FigureHub，導覽列只保留三個分頁 */}
+      <span className="mr-auto hidden text-base font-bold sm:inline">
         <span className="text-[var(--accent)]">Figure</span>Hub
       </span>
       {NAV_ITEMS.map((item) => {
@@ -53,7 +54,7 @@ export default function AdminNav() {
           <Link
             key={item.href}
             href={item.href}
-            className={`flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+            className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors sm:flex-none sm:px-4 ${
               active
                 ? "bg-[var(--accent)] text-white"
                 : "text-[var(--foreground)]/60 hover:bg-[var(--foreground)]/5"

@@ -1,5 +1,4 @@
 import { auth } from "@/lib/auth";
-import Link from "next/link";
 import AdminNav from "@/components/AdminNav";
 
 export default async function AdminLayout({
@@ -12,7 +11,7 @@ export default async function AdminLayout({
   const session = await auth();
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6">
+    <div className="mx-auto max-w-5xl px-4 py-4 sm:py-6">
       {session && <AdminNav />}
       {children}
       {modal}
