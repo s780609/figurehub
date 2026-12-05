@@ -4,11 +4,15 @@ import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import type { PreorderFigure } from "@/data/preorders";
+import type { PreorderStatus } from "@/lib/preorderStatus";
 import Spinner from "./Spinner";
 
-type SortKey = "name" | "releaseDate" | "price" | "store" | "platform" | "arrived";
+type SortKey = "name" | "releaseDate" | "price" | "store" | "platform" | "status";
 type SortDir = "asc" | "desc";
-type FilterTab = "all" | "unshipped" | "shipped";
+type FilterTab = "all" | "unshipped" | "shipped" | "abnormal";
+
+/** 狀態排序：異常排最前面，提醒處理 */
+const STATUS_ORDER: Record<PreorderStatus, number> = { 異常: 0, 未到貨: 1, 已到貨: 2 };
 
 const PreorderMonthlyChart = dynamic(
   () => import("@/components/PreorderMonthlyChart"),
@@ -31,21 +35,27 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
   const [showChart, setShowChart] = useState(false);
   const [showTimeline, setShowTimeline] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [sortKey, setSortKey] = useState<SortKey | null>("arrived");
+  const [sortKey, setSortKey] = useState<SortKey | null>("status");
   const [sortDir, setSortDir] = useState<SortDir>("asc");
   const [filterTab, setFilterTab] = useState<FilterTab>("all");
   const [search, setSearch] = useState("");
 
   const totalPrice = preorders.reduce((sum, p) => sum + p.price, 0);
-  const shippedCount = preorders.filter(p => p.arrived).length;
-  const unshippedCount = preorders.filter(p => !p.arrived).length;
-  const shippedPrice = preorders.filter(p => p.arrived).reduce((sum, p) => sum + p.price, 0);
-  const unshippedPrice = preorders.filter(p => !p.arrived).reduce((sum, p) => sum + p.price, 0);
+  const shipped = preorders.filter(p => p.status === "已到貨");
+  const unshipped = preorders.filter(p => p.status === "未到貨");
+  const abnormal = preorders.filter(p => p.status === "異常");
+  const shippedCount = shipped.length;
+  const unshippedCount = unshipped.length;
+  const abnormalCount = abnormal.length;
+  const shippedPrice = shipped.reduce((sum, p) => sum + p.price, 0);
+  const unshippedPrice = unshipped.reduce((sum, p) => sum + p.price, 0);
+  const abnormalPrice = abnormal.reduce((sum, p) => sum + p.price, 0);
 
   const filteredPreorders = useMemo(() => {
     let list = preorders;
-    if (filterTab === "unshipped") list = list.filter((p) => !p.arrived);
-    else if (filterTab === "shipped") list = list.filter((p) => p.arrived);
+    if (filterTab === "unshipped") list = list.filter((p) => p.status === "未到貨");
+    else if (filterTab === "shipped") list = list.filter((p) => p.status === "已到貨");
+    else if (filterTab === "abnormal") list = list.filter((p) => p.status === "異常");
     if (search.trim()) {
       const q = search.trim().toLowerCase();
       list = list.filter((p) => p.name.toLowerCase().includes(q));
@@ -63,7 +73,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
       else if (sortKey === "price") cmp = a.price - b.price;
       else if (sortKey === "store") cmp = a.store.localeCompare(b.store, "zh-Hant");
       else if (sortKey === "platform") cmp = a.platform.localeCompare(b.platform, "zh-Hant");
-      else if (sortKey === "arrived") cmp = Number(a.arrived) - Number(b.arrived);
+      else if (sortKey === "status") cmp = STATUS_ORDER[a.status] - STATUS_ORDER[b.status];
       return sortDir === "asc" ? cmp : -cmp;
     });
     return arr;
@@ -103,7 +113,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
   return (
     <>
       {/* 統計卡片 */}
-      <div className="mb-4 grid grid-cols-3 gap-3">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-lg bg-[var(--card-bg)] p-3.5">
           <p className="mb-1 flex items-center gap-1.5 text-xs text-[var(--foreground)]/50">
             <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2v16z" /></svg>
@@ -128,6 +138,14 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
           <p className="text-xl font-bold text-emerald-500">NT${shippedPrice.toLocaleString()}</p>
           <p className="mt-1 text-xs text-[var(--foreground)]/40">{shippedCount} 件已完成</p>
         </div>
+        <div className="rounded-lg bg-[var(--card-bg)] p-3.5">
+          <p className="mb-1 flex items-center gap-1.5 text-xs text-[var(--foreground)]/50">
+            <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>
+            異常
+          </p>
+          <p className="text-xl font-bold text-red-500">NT${abnormalPrice.toLocaleString()}</p>
+          <p className="mt-1 text-xs text-[var(--foreground)]/40">{abnormalCount} 件超過發售日一年未到貨</p>
+        </div>
       </div>
 
       {/* 工具列 */}
@@ -150,6 +168,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
               ["all", "全部", preorders.length],
               ["unshipped", "未到貨", unshippedCount],
               ["shipped", "已到貨", shippedCount],
+              ["abnormal", "異常", abnormalCount],
             ] as const).map(([key, label, count]) => (
               <button
                 key={key}
@@ -277,8 +296,8 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
                   </button>
                 </th>
                 <th className="px-3 py-2.5 font-medium whitespace-nowrap">
-                  <button type="button" onClick={() => handleSort("arrived")} className="flex items-center hover:text-[var(--accent)] transition-colors cursor-pointer">
-                    狀態{sortIndicator("arrived")}
+                  <button type="button" onClick={() => handleSort("status")} className="flex items-center hover:text-[var(--accent)] transition-colors cursor-pointer">
+                    狀態{sortIndicator("status")}
                   </button>
                 </th>
                 <th className="px-3 py-2.5 font-medium whitespace-nowrap text-right">操作</th>
@@ -297,7 +316,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
                     <span className="rounded-full border border-[var(--card-border)] px-2 py-0.5 text-xs">{p.platform}</span>
                   </td>
                   <td className="px-3 py-2.5 whitespace-nowrap">
-                    <ArrivedToggle id={p.id} arrived={p.arrived} toggleAction={toggleArrivedAction} />
+                    <StatusToggle id={p.id} status={p.status} toggleAction={toggleArrivedAction} />
                   </td>
                   <td className="px-3 py-2.5 whitespace-nowrap">
                     <div className="flex gap-1 justify-end">
@@ -325,7 +344,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
               <div className="flex-1 p-4">
                 <div className="mb-2 flex items-start justify-between gap-2">
                   <h3 className="font-medium leading-snug text-sm">{p.name}</h3>
-                  <ArrivedToggle id={p.id} arrived={p.arrived} toggleAction={toggleArrivedAction} />
+                  <StatusToggle id={p.id} status={p.status} toggleAction={toggleArrivedAction} />
                 </div>
                 <div className="mb-2 text-lg font-bold text-[var(--accent)]">
                   NT${p.price.toLocaleString()}
@@ -356,8 +375,27 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
   );
 }
 
-function ArrivedToggle({ id, arrived, toggleAction }: { id: string; arrived: boolean; toggleAction: (id: string) => Promise<void> }) {
+const STATUS_STYLE: Record<PreorderStatus, { className: string; icon: string; title: string }> = {
+  已到貨: {
+    className: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
+    title: "點擊切換為未到貨",
+  },
+  未到貨: {
+    className: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    icon: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
+    title: "點擊切換為已到貨",
+  },
+  異常: {
+    className: "bg-red-500/10 text-red-600 dark:text-red-400",
+    icon: "M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z",
+    title: "超過發售日期一年仍未到貨，點擊切換為已到貨",
+  },
+};
+
+function StatusToggle({ id, status, toggleAction }: { id: string; status: PreorderStatus; toggleAction: (id: string) => Promise<void> }) {
   const [loading, setLoading] = useState(false);
+  const style = STATUS_STYLE[status];
   return (
     <button
       type="button"
@@ -367,25 +405,17 @@ function ArrivedToggle({ id, arrived, toggleAction }: { id: string; arrived: boo
         await toggleAction(id);
         setLoading(false);
       }}
-      title="點擊切換到貨狀態"
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium transition-opacity hover:opacity-80 ${
-        arrived
-          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-          : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-      } ${loading ? "opacity-50 cursor-wait" : "cursor-pointer"}`}
+      title={style.title}
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium transition-opacity hover:opacity-80 ${style.className} ${loading ? "opacity-50 cursor-wait" : "cursor-pointer"}`}
     >
       {loading ? (
         <Spinner className="h-3 w-3" />
       ) : (
         <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          {arrived ? (
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          ) : (
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          )}
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={style.icon} />
         </svg>
       )}
-      {arrived ? "已到貨" : "未到貨"}
+      {status}
     </button>
   );
 }

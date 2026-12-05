@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { PreorderFigure } from "@/data/preorders";
 import SubmitButton from "./SubmitButton";
+import { getPreorderStatus } from "@/lib/preorderStatus";
 
 interface Props {
   action: (formData: FormData) => void;
@@ -148,6 +149,11 @@ export default function PreorderForm({ action, preorder }: Props) {
         <span className="ml-3 text-base">
           {arrived ? "已到貨" : "未到貨"}
         </span>
+        {getPreorderStatus(arrived, `${year}-${month}`) === "異常" && (
+          <p className="mt-2 text-sm text-red-500">
+            已超過發售日期一年仍未到貨，狀態會顯示為「異常」
+          </p>
+        )}
       </div>
 
       <SubmitButton

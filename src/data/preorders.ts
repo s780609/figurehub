@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { preorderFigures } from "@/lib/schema";
 import { eq, asc } from "drizzle-orm";
+import { getPreorderStatus, type PreorderStatus } from "@/lib/preorderStatus";
 
 export interface PreorderFigure {
   id: string;
@@ -9,6 +10,8 @@ export interface PreorderFigure {
   releaseDate: string;
   price: number;
   arrived: boolean;
+  /** 由到貨與發售日期推算：未到貨超過發售日期一年以上為「異常」 */
+  status: PreorderStatus;
   store: string;
   platform: string;
 }
@@ -21,6 +24,7 @@ function mapRow(row: typeof preorderFigures.$inferSelect): PreorderFigure {
     releaseDate: row.releaseDate,
     price: row.price,
     arrived: row.arrived,
+    status: getPreorderStatus(row.arrived, row.releaseDate),
     store: row.store,
     platform: row.platform,
   };
