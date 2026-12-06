@@ -3,6 +3,7 @@ import Google from "next-auth/providers/google";
 import { db } from "@/lib/db";
 import { users } from "@/lib/schema";
 import { eq } from "drizzle-orm";
+import { runPendingMigrations } from "@/lib/migrations";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
@@ -75,6 +76,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         (session.user as any).slug = token.slug;
       }
       return session;
+    },
+  },
+  events: {
+    // 登入後執行一次性資料庫清理（冪等，失敗不影響登入）
+    async signIn() {
+      await runPendingMigrations();
     },
   },
   pages: {
