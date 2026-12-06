@@ -15,7 +15,7 @@ export default async function EditPreorderModal({ params }: Props) {
   const preorder = await getPreorderById(id);
   if (!preorder) notFound();
 
-  if (preorder.userId && preorder.userId !== userId) notFound();
+  if (preorder.userId !== userId) notFound();
 
   const updateWithId = updatePreorder.bind(null, id);
 

@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { isUuid } from "@/lib/validation";
 import { figures as figuresTable, figureMedia, users } from "@/lib/schema";
 import { eq, asc, desc, and, isNull, count, inArray, sql } from "drizzle-orm";
 
@@ -16,7 +17,6 @@ export interface FigureMedia {
 export interface Figure {
   id: string;
   userId?: string;
-  ownerEmail?: string;
   name: string;
   price: number;
   condition: FigureCondition;
@@ -33,11 +33,10 @@ export interface Figure {
   driveFolderUrl?: string;
 }
 
-function mapRow(row: typeof figuresTable.$inferSelect, media: FigureMedia[], ownerEmail?: string): Figure {
+function mapRow(row: typeof figuresTable.$inferSelect, media: FigureMedia[]): Figure {
   return {
     id: row.id,
     userId: row.userId ?? undefined,
-    ownerEmail,
     name: row.name,
     price: row.price,
     condition: row.condition,
@@ -142,6 +141,9 @@ export async function getUserById(id: string) {
 
 /** 取得單一模型 */
 export async function getFigureById(id: string): Promise<Figure | null> {
+  // 非 uuid 直接回傳 null，避免資料庫拋錯變成 500
+  if (!isUuid(id)) return null;
+
   const [row] = await db
     .select()
     .from(figuresTable)
@@ -150,24 +152,13 @@ export async function getFigureById(id: string): Promise<Figure | null> {
 
   if (!row) return null;
 
-  // 查 owner email（信用卡功能權限判斷用）
-  let ownerEmail: string | undefined;
-  if (row.userId) {
-    const [user] = await db
-      .select({ email: users.email })
-      .from(users)
-      .where(eq(users.id, row.userId))
-      .limit(1);
-    ownerEmail = user?.email;
-  }
-
   const media = await db
     .select()
     .from(figureMedia)
     .where(eq(figureMedia.figureId, id))
     .orderBy(asc(figureMedia.sortOrder));
 
-  return mapRow(row, media.map((m) => ({ type: m.type, url: m.url })), ownerEmail);
+  return mapRow(row, media.map((m) => ({ type: m.type, url: m.url })));
 }
 
 export interface Seller {

@@ -1,4 +1,4 @@
-import { getCurrentUserId } from "@/lib/auth";
+import { getCurrentUserId, isCurrentUserAdmin } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { getAllFigures, getUnclaimedFiguresCount } from "@/data/figures";
 import {
@@ -23,7 +23,8 @@ export default async function AdminDashboard() {
   if (!userId) redirect("/admin/login");
 
   const figures = await getAllFigures(userId);
-  const unclaimedCount = await getUnclaimedFiguresCount();
+  // 認領未綁定模型僅限管理員
+  const unclaimedCount = (await isCurrentUserAdmin()) ? await getUnclaimedFiguresCount() : 0;
 
   const soldFigures = figures.filter((f) => f.soldStatus === "已售出");
   const preparingFigures = figures.filter((f) => f.soldStatus === "準備中");

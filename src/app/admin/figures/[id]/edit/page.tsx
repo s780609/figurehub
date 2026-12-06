@@ -15,8 +15,8 @@ export default async function EditFigurePage({ params }: Props) {
   const figure = await getFigureById(id);
   if (!figure) notFound();
 
-  // 確認此模型屬於目前使用者（或尚未認領）
-  if (figure.userId && figure.userId !== userId) notFound();
+  // 確認此模型屬於目前使用者（未認領的模型須先由管理員認領）
+  if (figure.userId !== userId) notFound();
 
   const updateWithId = updateFigure.bind(null, id);
 

@@ -5,7 +5,8 @@ import { figures, figureMedia, preorderFigures } from "@/lib/schema";
 import { eq, and, isNull } from "drizzle-orm";
 import { getSoldFigures, type SoldSort } from "@/data/figures";
 import { defaultDealDate } from "@/lib/dealDate";
-import { getCurrentUserId, signOut } from "@/lib/auth";
+import { getCurrentUserId, isCurrentUserAdmin, signOut } from "@/lib/auth";
+import { isUuid, parseFigureForm, parsePreorderForm } from "@/lib/validation";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
@@ -15,40 +16,43 @@ export async function logoutAction() {
   await signOut({ redirectTo: "/admin/login" });
 }
 
-// ---------- Figures CRUD ----------
+// ---------- 權限檢查 ----------
+// 只允許擁有者操作自己的資料；未綁定使用者（userId 為 null）的資料
+// 一律不可直接修改，須先由管理員認領，避免任何 Google 帳號都能改動。
 
-interface MediaInput {
-  type: "image" | "video";
-  url: string;
+async function requireOwnFigure(id: string, userId: string) {
+  if (!isUuid(id)) redirect("/admin");
+  const [existing] = await db
+    .select()
+    .from(figures)
+    .where(and(eq(figures.id, id), eq(figures.userId, userId)))
+    .limit(1);
+  if (!existing) redirect("/admin");
+  return existing;
 }
+
+async function requireOwnPreorder(id: string, userId: string) {
+  if (!isUuid(id)) redirect("/admin/preorders");
+  const [existing] = await db
+    .select()
+    .from(preorderFigures)
+    .where(and(eq(preorderFigures.id, id), eq(preorderFigures.userId, userId)))
+    .limit(1);
+  if (!existing) redirect("/admin/preorders");
+  return existing;
+}
+
+// ---------- Figures CRUD ----------
 
 export async function createFigure(formData: FormData) {
   const userId = await getCurrentUserId();
   if (!userId) redirect("/admin/login");
 
-  const name = formData.get("name") as string;
-  const price = parseInt(formData.get("price") as string, 10);
-  const condition = formData.get("condition") as "全新未拆" | "拆擺";
-  const boxCondition = formData.get("boxCondition") as "佳" | "普通" | "差" | "無盒";
-  const shippingMethod = formData.get("shippingMethod") as "賣貨便" | "郵寄" | "黑貓";
-  const saleMethod = formData.get("saleMethod") as "出售" | "競標";
-  const bidEndTime = (formData.get("bidEndTime") as string) || null;
-  const dealPriceRaw = formData.get("dealPrice") as string;
-  const dealPrice = dealPriceRaw ? parseInt(dealPriceRaw, 10) : null;
-  const soldStatus = formData.get("soldStatus") as "未售出" | "準備中" | "已售出";
-  // 成交日期：已售出時未填則自動帶入預設值，未售出則清空
-  const dealDate =
-    soldStatus === "已售出"
-      ? (formData.get("dealDate") as string) || defaultDealDate(saleMethod, bidEndTime)
-      : null;
-  const description = (formData.get("description") as string) || null;
-  const driveFolderUrl = (formData.get("driveFolderUrl") as string) || null;
-  const mediaJson = formData.get("media") as string;
-  const mediaList: MediaInput[] = mediaJson ? JSON.parse(mediaJson) : [];
+  const { values, media: mediaList } = parseFigureForm(formData);
 
   const [inserted] = await db
     .insert(figures)
-    .values({ userId, name, price, condition, boxCondition, shippingMethod, saleMethod, bidEndTime, dealPrice, dealDate, soldStatus, description, driveFolderUrl })
+    .values({ userId, ...values })
     .returning();
 
   if (mediaList.length > 0) {
@@ -71,34 +75,13 @@ export async function updateFigure(id: string, formData: FormData) {
   if (!userId) redirect("/admin/login");
 
   // 確認此模型屬於目前使用者
-  const [existing] = await db.select().from(figures).where(eq(figures.id, id)).limit(1);
-  if (!existing || (existing.userId && existing.userId !== userId)) {
-    redirect("/admin");
-  }
+  await requireOwnFigure(id, userId);
 
-  const name = formData.get("name") as string;
-  const price = parseInt(formData.get("price") as string, 10);
-  const condition = formData.get("condition") as "全新未拆" | "拆擺";
-  const boxCondition = formData.get("boxCondition") as "佳" | "普通" | "差" | "無盒";
-  const shippingMethod = formData.get("shippingMethod") as "賣貨便" | "郵寄" | "黑貓";
-  const saleMethod = formData.get("saleMethod") as "出售" | "競標";
-  const bidEndTime = (formData.get("bidEndTime") as string) || null;
-  const dealPriceRaw = formData.get("dealPrice") as string;
-  const dealPrice = dealPriceRaw ? parseInt(dealPriceRaw, 10) : null;
-  const soldStatus = formData.get("soldStatus") as "未售出" | "準備中" | "已售出";
-  // 成交日期：已售出時未填則自動帶入預設值，未售出則清空
-  const dealDate =
-    soldStatus === "已售出"
-      ? (formData.get("dealDate") as string) || defaultDealDate(saleMethod, bidEndTime)
-      : null;
-  const description = (formData.get("description") as string) || null;
-  const driveFolderUrl = (formData.get("driveFolderUrl") as string) || null;
-  const mediaJson = formData.get("media") as string;
-  const mediaList: MediaInput[] = mediaJson ? JSON.parse(mediaJson) : [];
+  const { values, media: mediaList } = parseFigureForm(formData);
 
   await db
     .update(figures)
-    .set({ name, price, condition, boxCondition, shippingMethod, saleMethod, bidEndTime, dealPrice, dealDate, soldStatus, description, driveFolderUrl })
+    .set(values)
     .where(eq(figures.id, id));
 
   // 刪掉舊媒體，重新插入
@@ -124,10 +107,7 @@ export async function deleteFigure(id: string) {
   if (!userId) redirect("/admin/login");
 
   // 確認此模型屬於目前使用者
-  const [existing] = await db.select().from(figures).where(eq(figures.id, id)).limit(1);
-  if (!existing || (existing.userId && existing.userId !== userId)) {
-    redirect("/admin");
-  }
+  await requireOwnFigure(id, userId);
 
   await db.delete(figures).where(eq(figures.id, id));
 
@@ -140,10 +120,7 @@ export async function cycleFigureSaleMethod(id: string) {
   const userId = await getCurrentUserId();
   if (!userId) redirect("/admin/login");
 
-  const [existing] = await db.select().from(figures).where(eq(figures.id, id)).limit(1);
-  if (!existing || (existing.userId && existing.userId !== userId)) {
-    redirect("/admin");
-  }
+  const existing = await requireOwnFigure(id, userId);
 
   const next = existing.saleMethod === "出售" ? "競標" : "出售";
   await db.update(figures).set({ saleMethod: next }).where(eq(figures.id, id));
@@ -157,10 +134,7 @@ export async function cycleFigureSoldStatus(id: string) {
   const userId = await getCurrentUserId();
   if (!userId) redirect("/admin/login");
 
-  const [existing] = await db.select().from(figures).where(eq(figures.id, id)).limit(1);
-  if (!existing || (existing.userId && existing.userId !== userId)) {
-    redirect("/admin");
-  }
+  const existing = await requireOwnFigure(id, userId);
 
   const cycle = ["未售出", "準備中", "已售出"] as const;
   const next = cycle[(cycle.indexOf(existing.soldStatus) + 1) % cycle.length];
@@ -180,12 +154,7 @@ export async function createPreorder(formData: FormData) {
   const userId = await getCurrentUserId();
   if (!userId) redirect("/admin/login");
 
-  const name = formData.get("name") as string;
-  const releaseDate = formData.get("releaseDate") as string;
-  const price = parseInt(formData.get("price") as string, 10);
-  const arrived = formData.get("arrived") === "true";
-  const store = formData.get("store") as string;
-  const platform = formData.get("platform") as string;
+  const { name, releaseDate, price, arrived, store, platform } = parsePreorderForm(formData);
 
   await db.insert(preorderFigures).values({
     userId,
@@ -205,21 +174,9 @@ export async function updatePreorder(id: string, formData: FormData) {
   const userId = await getCurrentUserId();
   if (!userId) redirect("/admin/login");
 
-  const [existing] = await db
-    .select()
-    .from(preorderFigures)
-    .where(eq(preorderFigures.id, id))
-    .limit(1);
-  if (!existing || (existing.userId && existing.userId !== userId)) {
-    redirect("/admin/preorders");
-  }
+  await requireOwnPreorder(id, userId);
 
-  const name = formData.get("name") as string;
-  const releaseDate = formData.get("releaseDate") as string;
-  const price = parseInt(formData.get("price") as string, 10);
-  const arrived = formData.get("arrived") === "true";
-  const store = formData.get("store") as string;
-  const platform = formData.get("platform") as string;
+  const { name, releaseDate, price, arrived, store, platform } = parsePreorderForm(formData);
 
   await db
     .update(preorderFigures)
@@ -234,14 +191,7 @@ export async function deletePreorder(id: string) {
   const userId = await getCurrentUserId();
   if (!userId) redirect("/admin/login");
 
-  const [existing] = await db
-    .select()
-    .from(preorderFigures)
-    .where(eq(preorderFigures.id, id))
-    .limit(1);
-  if (!existing || (existing.userId && existing.userId !== userId)) {
-    redirect("/admin/preorders");
-  }
+  await requireOwnPreorder(id, userId);
 
   await db.delete(preorderFigures).where(eq(preorderFigures.id, id));
 
@@ -253,14 +203,7 @@ export async function togglePreorderArrived(id: string) {
   const userId = await getCurrentUserId();
   if (!userId) redirect("/admin/login");
 
-  const [existing] = await db
-    .select()
-    .from(preorderFigures)
-    .where(eq(preorderFigures.id, id))
-    .limit(1);
-  if (!existing || (existing.userId && existing.userId !== userId)) {
-    redirect("/admin/preorders");
-  }
+  const existing = await requireOwnPreorder(id, userId);
 
   await db
     .update(preorderFigures)
@@ -284,6 +227,8 @@ export async function loadSoldFigures(offset: number, sort: SoldSort) {
 export async function claimUnownedFigures() {
   const userId = await getCurrentUserId();
   if (!userId) redirect("/admin/login");
+  // 開放任何 Google 帳號登入，因此認領僅限 ADMIN_EMAILS 名單內的管理員
+  if (!(await isCurrentUserAdmin())) redirect("/admin");
 
   await db
     .update(figures)

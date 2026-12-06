@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { isUuid } from "@/lib/validation";
 import { preorderFigures } from "@/lib/schema";
 import { eq, asc } from "drizzle-orm";
 import { getPreorderStatus, type PreorderStatus } from "@/lib/preorderStatus";
@@ -43,6 +44,9 @@ export async function getAllPreorders(userId: string): Promise<PreorderFigure[]>
 
 /** 取得單一預購模型 */
 export async function getPreorderById(id: string): Promise<PreorderFigure | null> {
+  // 非 uuid 直接回傳 null，避免資料庫拋錯變成 500
+  if (!isUuid(id)) return null;
+
   const [row] = await db
     .select()
     .from(preorderFigures)

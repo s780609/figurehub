@@ -91,6 +91,21 @@ export async function getCurrentUserId(): Promise<string | null> {
   return (session?.user?.id as string) ?? null;
 }
 
+/**
+ * 目前登入者是否為管理員（email 列於環境變數 ADMIN_EMAILS，逗號分隔）。
+ * 未設定 ADMIN_EMAILS 時一律視為非管理員。
+ */
+export async function isCurrentUserAdmin(): Promise<boolean> {
+  const session = await auth();
+  const email = session?.user?.email?.toLowerCase();
+  if (!email) return false;
+  const admins = (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  return admins.includes(email);
+}
+
 /** 取得目前登入使用者的 slug，未登入回傳 null */
 export async function getCurrentUserSlug(): Promise<string | null> {
   const session = await auth();
