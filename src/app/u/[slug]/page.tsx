@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { safeJsonLd } from "@/lib/validation";
 import { notFound } from "next/navigation";
 import { getFiguresBySlug, getUserBySlug } from "@/data/figures";
 import FigureList from "@/components/FigureList";
@@ -52,7 +53,7 @@ export default async function UserStorePage({ params }: Props) {
     <div className="mx-auto max-w-7xl px-4 py-8">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       <section className="mb-8 text-center">
         <div className="flex items-center justify-center gap-3 mb-2">

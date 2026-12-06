@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { safeJsonLd } from "@/lib/validation";
 import type { Figure } from "@/data/figures";
 import EcpayPayment from "@/components/EcpayPayment";
 import PaymentBanner from "@/components/PaymentBanner";
@@ -59,7 +60,7 @@ export default function FigureDetail({ figure, seller, backHref, backLabel }: Pr
     <div className="mx-auto max-w-4xl px-4 py-8">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       {/* 返回 */}
       <Link
