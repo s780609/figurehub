@@ -2,6 +2,23 @@
 
 ## 2026-12-06
 
+### refactor(db): 移除訂單資料表 orders
+
+**變更檔案**
+- `src/lib/schema.ts`
+- `scripts/export-csv.ts`
+
+**資料庫**
+- 確定不保留歷史訂單。`schema.ts` 移除 `orders` 資料表與 `order_status` 列舉；資料庫需手動執行以下 SQL（或執行 `npm run db:push` 並確認刪除）：
+
+```sql
+DROP TABLE IF EXISTS orders;
+DROP TYPE IF EXISTS order_status;
+```
+
+**內容**
+- `npm run export:csv` 不再匯出 `orders_訂單.csv`。
+
 ### refactor(payment): 移除綠界信用卡付款功能
 
 **刪除檔案**
