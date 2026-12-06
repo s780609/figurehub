@@ -149,9 +149,9 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
       </div>
 
       {/* 工具列 */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 flex-1 min-w-0">
-          <div className="relative flex-1 max-w-[220px]">
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:flex-1 sm:min-w-0">
+          <div className="relative w-full sm:flex-1 sm:max-w-[220px]">
             <svg className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--foreground)]/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
@@ -160,10 +160,10 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
               placeholder="搜尋預購名稱..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] py-1.5 pl-9 pr-3 text-sm outline-none focus:border-[var(--accent)] transition-colors"
+              className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] py-2 pl-9 pr-3 text-base sm:py-1.5 sm:text-sm outline-none focus:border-[var(--accent)] transition-colors"
             />
           </div>
-          <div className="flex rounded-lg border border-[var(--card-border)] overflow-hidden">
+          <div className="flex w-full sm:w-auto rounded-lg border border-[var(--card-border)] overflow-x-auto">
             {([
               ["all", "全部", preorders.length],
               ["unshipped", "未到貨", unshippedCount],
@@ -174,7 +174,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
                 key={key}
                 type="button"
                 onClick={() => setFilterTab(key as FilterTab)}
-                className={`px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`flex-1 sm:flex-none whitespace-nowrap px-3 py-2 sm:py-1.5 text-xs font-medium transition-colors ${
                   filterTab === key
                     ? "bg-[var(--accent)] text-white"
                     : "hover:bg-[var(--foreground)]/5"
@@ -190,7 +190,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
           <button
             type="button"
             onClick={() => setShowChart(!showChart)}
-            className={`flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+            className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
               showChart
                 ? "border-[var(--accent)] bg-[var(--accent)] text-white"
                 : "border-[var(--card-border)] hover:bg-[var(--foreground)]/5"
@@ -204,7 +204,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
           <button
             type="button"
             onClick={() => setShowTimeline(!showTimeline)}
-            className={`flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+            className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
               showTimeline
                 ? "border-amber-500 bg-amber-500 text-white"
                 : "border-[var(--card-border)] hover:bg-[var(--foreground)]/5"
@@ -215,11 +215,11 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
             </svg>
             進度
           </button>
-          <div className="flex rounded-lg border border-[var(--card-border)] overflow-hidden">
+          <div className="ml-auto flex shrink-0 rounded-lg border border-[var(--card-border)] overflow-hidden">
             <button
               type="button"
               onClick={() => changeView("table")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium transition-colors ${
+              className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-sm font-medium transition-colors ${
                 view === "table" ? "bg-[var(--accent)] text-white" : "hover:bg-[var(--foreground)]/5"
               }`}
             >
@@ -231,7 +231,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
             <button
               type="button"
               onClick={() => changeView("card")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium transition-colors ${
+              className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-sm font-medium transition-colors ${
                 view === "card" ? "bg-[var(--accent)] text-white" : "hover:bg-[var(--foreground)]/5"
               }`}
             >
@@ -343,7 +343,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
             <div key={p.id} className="flex flex-col rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] overflow-hidden">
               <div className="flex-1 p-4">
                 <div className="mb-2 flex items-start justify-between gap-2">
-                  <h3 className="font-medium leading-snug text-sm">{p.name}</h3>
+                  <h3 className="min-w-0 font-medium leading-snug text-sm">{p.name}</h3>
                   <StatusToggle id={p.id} status={p.status} toggleAction={toggleArrivedAction} />
                 </div>
                 <div className="mb-2 text-lg font-bold text-[var(--accent)]">
@@ -406,7 +406,7 @@ function StatusToggle({ id, status, toggleAction }: { id: string; status: Preord
         setLoading(false);
       }}
       title={style.title}
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium transition-opacity hover:opacity-80 ${style.className} ${loading ? "opacity-50 cursor-wait" : "cursor-pointer"}`}
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium transition-opacity hover:opacity-80 ${style.className} ${loading ? "opacity-50 cursor-wait" : "cursor-pointer"}`}
     >
       {loading ? (
         <Spinner className="h-3 w-3" />
