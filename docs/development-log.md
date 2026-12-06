@@ -2,6 +2,31 @@
 
 ## 2026-12-06
 
+### refactor(payment): 移除綠界信用卡付款功能
+
+**刪除檔案**
+- `src/components/EcpayPayment.tsx`
+- `src/components/PaymentBanner.tsx`
+- `src/app/api/ecpay/checkout/route.ts`
+- `src/app/api/ecpay/callback/route.ts`
+- `src/app/api/ecpay/result/route.ts`
+- `src/lib/ecpay.ts`
+
+**變更檔案**
+- `src/components/FigureDetail.tsx`
+- `src/lib/schema.ts`
+- `src/lib/validation.ts`
+- `next.config.ts`
+
+**資料庫**
+- 無變更。`orders` 資料表定義保留在 `schema.ts`，避免 `drizzle-kit push` 刪掉資料表與歷史訂單；`scripts/export-csv.ts` 仍會匯出訂單。
+
+**內容**
+- 模型詳情頁移除信用卡付款區塊與付款結果提示。
+- 移除綠界結帳、ReturnURL、OrderResultURL 三個 API 路由與金流模組；`/api/ecpay/*` 改回 404。
+- 移除只給結帳 API 使用的 `isEmail()`。
+- 以下環境變數已不再使用，可從 Vercel 刪除：`ECPAY_MERCHANT_ID`、`ECPAY_HASH_KEY`、`ECPAY_HASH_IV`、`ECPAY_ENV`、`ECPAY_SELLER_SLUG`、`NEXT_PUBLIC_ENABLE_CREDIT_CARD`。
+
 ### security: 全站資安防護強化
 
 **變更檔案**
