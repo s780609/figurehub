@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { figures, orders, users } from "@/lib/schema";
 import { eq } from "drizzle-orm";
 import { generateMerchantTradeNo, generateAioParams } from "@/lib/ecpay";
+import { isEmail, isUuid } from "@/lib/validation";
 
 // AIO 全方位金流 — 建立訂單並產生跳轉綠界付款頁的表單參數
 // 來源：guides/01-payment-aio.md
@@ -17,12 +18,23 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const body = await req.json();
-  const figureId = body.figureId as string | undefined;
-  const buyerEmail = body.buyerEmail as string | undefined;
+  let body: { figureId?: unknown; buyerEmail?: unknown };
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "請求格式錯誤" }, { status: 400 });
+  }
+  const figureId = body?.figureId;
+  const buyerEmail = typeof body?.buyerEmail === "string" ? body.buyerEmail.trim() : "";
 
   if (!figureId || !buyerEmail) {
     return NextResponse.json({ error: "缺少必填欄位" }, { status: 400 });
+  }
+  if (!isUuid(figureId)) {
+    return NextResponse.json({ error: "商品不存在" }, { status: 404 });
+  }
+  if (!isEmail(buyerEmail)) {
+    return NextResponse.json({ error: "Email 格式不正確" }, { status: 400 });
   }
 
   // 查詢商品
@@ -83,7 +95,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ params, actionUrl, merchantTradeNo });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "未知錯誤";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    // 內部錯誤細節只記 log，不回傳給前端
+    console.error("[ECPay Checkout] error:", err);
+    return NextResponse.json({ error: "建立訂單失敗，請稍後再試" }, { status: 500 });
   }
 }

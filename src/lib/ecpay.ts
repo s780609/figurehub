@@ -127,6 +127,23 @@ export function verifyCheckMacValue(
   return crypto.timingSafeEqual(a, b);
 }
 
+/**
+ * 付款通知的額外檢查（CheckMacValue 通過後再做）：
+ * 特店編號必須是自己的，且付款金額必須與訂單金額一致，避免金額被竄改或通知被挪用。
+ */
+export function isNotificationForOrder(
+  params: Record<string, string>,
+  order: { amount: number }
+): boolean {
+  const { merchantId } = getConfig();
+  if (params.MerchantID !== merchantId) return false;
+  // TradeAmt 為實際交易金額；舊版通知可能沒有此欄位時不阻擋
+  if (params.TradeAmt !== undefined && Number(params.TradeAmt) !== order.amount) {
+    return false;
+  }
+  return true;
+}
+
 // ---------- Helpers ----------
 
 /** 產生 ≤20 字元英數字訂單編號（含時間戳保證唯一） */

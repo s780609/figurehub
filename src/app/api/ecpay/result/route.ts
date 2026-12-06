@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { orders, figures } from "@/lib/schema";
 import { defaultDealDate } from "@/lib/dealDate";
 import { eq } from "drizzle-orm";
-import { verifyCheckMacValue, queryTrade } from "@/lib/ecpay";
+import { verifyCheckMacValue, queryTrade, isNotificationForOrder } from "@/lib/ecpay";
 
 // AIO 金流 OrderResultURL — 消費者瀏覽器跳轉（Form POST 帶付款結果）
 // ⚠️ 不需要回應 1|OK（這是前端跳轉，不是 S2S）
@@ -58,7 +58,10 @@ export async function POST(req: NextRequest) {
         .where(eq(orders.merchantTradeNo, merchantTradeNo))
         .limit(1);
 
-      if (order) {
+      if (order && !isNotificationForOrder(params, order)) {
+        console.error("[ECPay Result] 特店編號或金額不符，忽略此通知");
+        figurePath = await getFigureRedirectPath(order);
+      } else if (order) {
         figurePath = await getFigureRedirectPath(order);
 
         // ⚠️ AIO RtnCode 是字串 '1'
@@ -107,7 +110,8 @@ export async function GET(req: NextRequest) {
   let figurePath = "";
   let paymentStatus = "failed";
 
-  if (mtn) {
+  // MerchantTradeNo 由我們產生：最多 20 碼英數字
+  if (mtn && /^[A-Za-z0-9]{1,20}$/.test(mtn)) {
     try {
       const [order] = await db
         .select()

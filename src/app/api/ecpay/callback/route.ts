@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { orders, figures } from "@/lib/schema";
 import { defaultDealDate } from "@/lib/dealDate";
 import { eq } from "drizzle-orm";
-import { verifyCheckMacValue } from "@/lib/ecpay";
+import { verifyCheckMacValue, isNotificationForOrder } from "@/lib/ecpay";
 
 // AIO 金流 ReturnURL — ECPay S2S Form POST callback
 // ⚠️ Content-Type: application/x-www-form-urlencoded
@@ -51,7 +51,9 @@ export async function POST(req: NextRequest) {
       rtnCode
     );
 
-    if (order && order.status !== "paid") {
+    if (order && !isNotificationForOrder(params, order)) {
+      console.error("[ECPay Callback] 特店編號或金額不符，忽略此通知");
+    } else if (order && order.status !== "paid") {
       if (rtnCode === "1") {
         await db
           .update(orders)
