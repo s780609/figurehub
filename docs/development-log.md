@@ -2,6 +2,44 @@
 
 ## 2026-12-06
 
+### security: 全站資安防護強化
+
+**變更檔案**
+- `src/lib/validation.ts`（新增）
+- `src/lib/actions.ts`
+- `src/lib/auth.ts`
+- `src/lib/ecpay.ts`
+- `src/data/figures.ts`
+- `src/data/preorders.ts`
+- `src/app/admin/page.tsx`
+- `src/app/admin/figures/[id]/edit/page.tsx`
+- `src/app/admin/@modal/(.)figures/[id]/edit/page.tsx`
+- `src/app/admin/preorders/[id]/edit/page.tsx`
+- `src/app/admin/@modal/(.)preorders/[id]/edit/page.tsx`
+- `src/app/api/drive/folder/[folderId]/route.ts`
+- `src/app/api/ecpay/checkout/route.ts`
+- `src/app/api/ecpay/callback/route.ts`
+- `src/app/api/ecpay/result/route.ts`
+- `src/components/FigureDetail.tsx`
+- `src/app/u/[slug]/page.tsx`
+- `next.config.ts`
+- `package.json`、`package-lock.json`
+
+**環境變數**
+- 新增 `ADMIN_EMAILS`（逗號分隔的管理員 email）。只有名單內的帳號能看到並使用「認領未綁定模型」；未設定時此功能對所有人隱藏。
+
+**內容**
+- **XSS**：JSON-LD（`<script type="application/ld+json">`）改用 `safeJsonLd()` 跳脫 `<`、`>`、`&`，避免模型名稱含 `</script>` 時在公開頁面執行任意腳本。
+- **權限（IDOR）**：所有模型／預購的修改、刪除、快速切換與編輯頁，改為嚴格比對擁有者；未綁定使用者（`user_id` 為 null）的資料不再能被任何登入者修改。
+- **認領未綁定模型**：因開放任何 Google 帳號登入，認領改為僅限 `ADMIN_EMAILS` 管理員。
+- **伺服器端輸入驗證**（`parseFigureForm` / `parsePreorderForm`）：必填與長度上限、價格必須為非負整數、列舉值白名單、日期格式；照片／影片與雲端資料夾網址只允許 `https://` 或站內路徑，擋掉 `javascript:`、`data:` 等協定；媒體最多 100 筆。
+- **ID 檢查**：`getFigureById` / `getPreorderById` 遇到非 uuid 直接回傳 null（404），不再讓資料庫拋錯變成 500。
+- **Google Drive API**：需登入才能使用；資料夾 ID 嚴格檢查格式，避免注入 Drive 查詢語法；上游錯誤細節只寫入伺服器 log。
+- **綠界金流**：結帳 API 檢查 JSON 格式、商品 ID 與 Email 格式，500 錯誤不回傳內部訊息；付款通知（ReturnURL / OrderResultURL）在 CheckMacValue 之外再比對特店編號與交易金額；`mtn` 查詢參數限制為 20 碼英數字。
+- **HTTP 安全標頭**：CSP 新增 `object-src 'none'`、`base-uri 'self'`、`frame-ancestors 'none'`；新增 `X-Frame-Options`、`X-Content-Type-Options`、`Referrer-Policy`、`Permissions-Policy`、`Strict-Transport-Security`；關閉 `X-Powered-By`。未加 `form-action`，以免擋到 Google 登入與綠界付款的表單跳轉。
+- **相依套件**：`npm audit fix` 修補 next、@auth/core、drizzle-orm、postcss、sharp 等已知漏洞（正式環境相依套件 0 漏洞），並調高 `package.json` 的版本下限。
+- 移除 `getFigureById()` 未使用的擁有者 email 查詢，減少個資外流風險。
+
 ### fix(admin): 改善後台模型與預購列表的手機版排版
 
 **變更檔案**
