@@ -2,6 +2,32 @@
 
 ## 2026-12-06
 
+### build(deps): 升級相依套件與 Node.js 26
+
+**變更檔案**
+- `package.json`
+- `package-lock.json`
+
+**內容**
+- Node.js 由 24.x 升級為 **26.x**（目前 LTS，Vercel 預設版本），`engines.node` 改為 `26.x`，`@types/node` 同步升到 26。
+- 升級：react / react-dom 19.3、recharts 3.11、@neondatabase/serverless 1.2、jose 6.3、tailwindcss / @tailwindcss/postcss 4.3、postcss、tsx、drizzle-kit 0.31.11、@types/react、dotenv 18。
+- drizzle-kit 底下的舊版 esbuild 有已知漏洞（dev server 可被跨站讀取），以 `overrides` 強制改用新版 esbuild；`npm audit` 全部 0 漏洞。
+- 刻意不升級：TypeScript 7（Go 重寫版，Next.js 型別檢查仍依賴 TS 5 的 JS API）；next-auth 的 npm `latest` 標籤指向較舊的 v4，維持 v5 beta。
+- 已用 Node 26.14 驗證：型別檢查、Next.js 編譯、drizzle-kit 讀取 schema 皆正常。
+
+### feat(db): 登入後自動清理訂單資料表
+
+**變更檔案**
+- `src/lib/migrations.ts`（新增）
+- `src/lib/auth.ts`
+
+**資料庫**
+- 使用者登入後（next-auth `events.signIn`）自動執行 `DROP TABLE IF EXISTS orders` 與 `DROP TYPE IF EXISTS order_status`。
+
+**內容**
+- 冪等（`IF EXISTS`），同一個伺服器執行個體成功一次後不再執行；失敗只寫 log，不影響登入。
+- 確認正式資料庫已清理後，可移除 `src/lib/migrations.ts` 與 `auth.ts` 中的呼叫。
+
 ### refactor(db): 移除訂單資料表 orders
 
 **變更檔案**
@@ -9,12 +35,7 @@
 - `scripts/export-csv.ts`
 
 **資料庫**
-- 確定不保留歷史訂單。`schema.ts` 移除 `orders` 資料表與 `order_status` 列舉；資料庫需手動執行以下 SQL（或執行 `npm run db:push` 並確認刪除）：
-
-```sql
-DROP TABLE IF EXISTS orders;
-DROP TYPE IF EXISTS order_status;
-```
+- 確定不保留歷史訂單。`schema.ts` 移除 `orders` 資料表與 `order_status` 列舉；實際刪除改為登入後自動執行（見下方「登入後自動清理訂單資料表」）。
 
 **內容**
 - `npm run export:csv` 不再匯出 `orders_訂單.csv`。
