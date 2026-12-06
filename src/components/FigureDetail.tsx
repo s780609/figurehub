@@ -1,11 +1,7 @@
 import Link from "next/link";
 import { safeJsonLd } from "@/lib/validation";
 import type { Figure } from "@/data/figures";
-import EcpayPayment from "@/components/EcpayPayment";
-import PaymentBanner from "@/components/PaymentBanner";
 import SkeletonImage from "@/components/SkeletonImage";
-
-const ALLOWED_SELLER_SLUG = process.env.ECPAY_SELLER_SLUG;
 
 const BOX_COLORS: Record<string, string> = {
   佳: "bg-emerald-600",
@@ -143,20 +139,6 @@ export default function FigureDetail({ figure, seller, backHref, backLabel }: Pr
           </div>
         )}
       </div>
-
-      {/* 付款結果 Banner */}
-      <PaymentBanner />
-
-      {/* 嵌入式付款 — 僅 s780609 賣場 + 未售出 + 功能開啟 */}
-      {slug === ALLOWED_SELLER_SLUG &&
-        process.env.NEXT_PUBLIC_ENABLE_CREDIT_CARD === "true" &&
-        figure.soldStatus === "未售出" && (
-          <EcpayPayment
-            figureId={figure.id}
-            figureName={figure.name}
-            price={figure.price}
-          />
-        )}
 
       {/* 說明 */}
       {figure.description && (

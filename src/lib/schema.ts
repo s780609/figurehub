@@ -98,6 +98,8 @@ export const orderStatusEnum = pgEnum("order_status", [
   "failed",
 ]);
 
+// 訂單（舊綠界金流使用，付款功能已移除）
+// 保留定義以免 drizzle-kit push 刪除資料表與歷史訂單；scripts/export-csv.ts 仍會匯出
 export const orders = pgTable("orders", {
   id: uuid("id").defaultRandom().primaryKey(),
   figureId: uuid("figure_id")

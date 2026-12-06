@@ -146,11 +146,6 @@ export function isUuid(id: unknown): id is string {
   return typeof id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 }
 
-/** 基本 email 格式檢查 */
-export function isEmail(v: unknown): v is string {
-  return typeof v === "string" && v.length <= 254 && /^[^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[^\s@<>()"',;:]+$/.test(v);
-}
-
 /**
  * 安全輸出 JSON-LD：JSON.stringify 不會跳脫 `<`，
  * 若資料含 `</script>` 會提前結束 script 標籤造成 XSS。

@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 // CSP（所有頁面共用）
-// AIO 金流使用全頁跳轉，不需要載入 ECPay JS SDK，無需寬鬆 CSP
-// 注意：未設定 form-action，因為 Google 登入與綠界付款都靠表單 POST 後跳轉到外部網域，
-// Chrome 會對跳轉目標套用 form-action，設錯會導致登入或付款失敗。
+// 注意：未設定 form-action，因為 Google 登入靠表單 POST 後跳轉到外部網域，
+// Chrome 會對跳轉目標套用 form-action，設錯會導致登入失敗。
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://vercel.live",
