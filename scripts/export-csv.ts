@@ -8,7 +8,6 @@
  * 產出（每個模組一個 CSV）：
  *   - exports/preorder_figures_預購模型.csv
  *   - exports/figures_模型管理.csv      （含媒體 URL）
- *   - exports/orders_訂單.csv
  *   - exports/users_使用者.csv
  */
 import { config } from "dotenv";
@@ -24,7 +23,6 @@ import {
   figures,
   figureMedia,
   preorderFigures,
-  orders,
 } from "../src/lib/schema";
 
 const url = process.env.POSTGRES_URL || process.env.DATABASE_URL;
@@ -89,13 +87,6 @@ async function main(): Promise<void> {
     mediaUrls: (mediaByFigure.get(f.id) ?? []).join(" | "),
   }));
   write("figures_模型管理", figuresWithMedia);
-
-  // 訂單
-  const orderRows = await db
-    .select()
-    .from(orders)
-    .orderBy(asc(orders.createdAt));
-  write("orders_訂單", orderRows);
 
   // 使用者
   const userRows = await db.select().from(users).orderBy(asc(users.createdAt));

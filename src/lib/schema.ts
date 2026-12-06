@@ -89,29 +89,3 @@ export const figureMedia = pgTable("figure_media", {
   url: text("url").notNull(),
   sortOrder: integer("sort_order").default(0).notNull(),
 });
-
-// ---------- Orders (ECPay 站內付 2.0) ----------
-
-export const orderStatusEnum = pgEnum("order_status", [
-  "pending",
-  "paid",
-  "failed",
-]);
-
-// 訂單（舊綠界金流使用，付款功能已移除）
-// 保留定義以免 drizzle-kit push 刪除資料表與歷史訂單；scripts/export-csv.ts 仍會匯出
-export const orders = pgTable("orders", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  figureId: uuid("figure_id")
-    .references(() => figures.id, { onDelete: "cascade" })
-    .notNull(),
-  merchantTradeNo: varchar("merchant_trade_no", { length: 20 })
-    .notNull()
-    .unique(),
-  ecpayTradeNo: varchar("ecpay_trade_no", { length: 64 }),
-  amount: integer("amount").notNull(),
-  buyerEmail: varchar("buyer_email", { length: 100 }).notNull(),
-  status: orderStatusEnum("status").default("pending").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  paidAt: timestamp("paid_at"),
-});
