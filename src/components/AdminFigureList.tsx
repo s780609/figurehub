@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useTransition } from "react";
 import Link from "next/link";
 import type { Figure } from "@/data/figures";
 import Spinner from "./Spinner";
+import StickyNameCell, { NAME_COL_WIDTH, STICKY_COL_SHADOW } from "./StickyNameCell";
 
 type SortKey =
   | "name"
@@ -186,7 +187,7 @@ export default function AdminFigureList({
           <table className="min-w-[800px] w-full text-left text-sm">
             <thead className="border-b border-[var(--card-border)] bg-[var(--card-bg)]">
               <tr>
-                <th className="px-3 py-2.5 font-medium">
+                <th className={`sticky left-0 z-20 bg-[var(--card-bg)] px-3 py-2.5 font-medium ${NAME_COL_WIDTH} ${STICKY_COL_SHADOW}`}>
                   <button type="button" onClick={() => handleSort("name")} className="flex items-center hover:text-[var(--accent)] transition-colors cursor-pointer">
                     名稱{sortIndicator("name")}
                   </button>
@@ -231,8 +232,8 @@ export default function AdminFigureList({
             </thead>
             <tbody>
               {sortedFigures.map((fig, i) => (
-                <tr key={fig.id} className={`border-b border-[var(--card-border)] last:border-0 hover:bg-[var(--card-bg)]/50 ${i % 2 === 1 ? "bg-[var(--card-bg)]/30" : ""}`}>
-                  <td className="px-3 py-2.5 font-medium max-w-[200px] truncate">{fig.name}</td>
+                <tr key={fig.id} className={`group border-b border-[var(--card-border)] last:border-0 hover:bg-[var(--card-bg)]/50 ${i % 2 === 1 ? "bg-[var(--card-bg)]/30" : ""}`}>
+                  <StickyNameCell name={fig.name} odd={i % 2 === 1} />
                   <td className="px-3 py-2.5 whitespace-nowrap"><ConditionBadge condition={fig.condition} /></td>
                   <td className="px-3 py-2.5 whitespace-nowrap text-[var(--foreground)]/60 text-xs">{fig.boxCondition}</td>
                   <td className="px-3 py-2.5 whitespace-nowrap font-medium">NT${fig.price.toLocaleString()}</td>

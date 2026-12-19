@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import type { PreorderFigure } from "@/data/preorders";
 import type { PreorderStatus } from "@/lib/preorderStatus";
 import Spinner from "./Spinner";
+import StickyNameCell, { NAME_COL_WIDTH, STICKY_COL_SHADOW } from "./StickyNameCell";
 
 type SortKey = "name" | "releaseDate" | "price" | "store" | "platform" | "status";
 type SortDir = "asc" | "desc";
@@ -270,7 +271,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
           <table className="min-w-[700px] w-full text-left text-sm">
             <thead className="border-b border-[var(--card-border)] bg-[var(--card-bg)]">
               <tr>
-                <th className="px-3 py-2.5 font-medium">
+                <th className={`sticky left-0 z-20 bg-[var(--card-bg)] px-3 py-2.5 font-medium ${NAME_COL_WIDTH} ${STICKY_COL_SHADOW}`}>
                   <button type="button" onClick={() => handleSort("name")} className="flex items-center hover:text-[var(--accent)] transition-colors cursor-pointer">
                     名稱{sortIndicator("name")}
                   </button>
@@ -305,8 +306,8 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
             </thead>
             <tbody>
               {sortedPreorders.map((p, i) => (
-                <tr key={p.id} className={`border-b border-[var(--card-border)] last:border-0 hover:bg-[var(--card-bg)]/50 ${i % 2 === 1 ? "bg-[var(--card-bg)]/30" : ""}`}>
-                  <td className="px-3 py-2.5 font-medium max-w-[200px] truncate">{p.name}</td>
+                <tr key={p.id} className={`group border-b border-[var(--card-border)] last:border-0 hover:bg-[var(--card-bg)]/50 ${i % 2 === 1 ? "bg-[var(--card-bg)]/30" : ""}`}>
+                  <StickyNameCell name={p.name} odd={i % 2 === 1} />
                   <td className="px-3 py-2.5 whitespace-nowrap text-[var(--foreground)]/60 text-xs">{p.releaseDate}</td>
                   <td className="px-3 py-2.5 whitespace-nowrap font-medium">NT${p.price.toLocaleString()}</td>
                   <td className="px-3 py-2.5 whitespace-nowrap">
