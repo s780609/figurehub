@@ -1,5 +1,20 @@
 # FigureHub 開發紀錄
 
+## 2026-12-19
+
+### feat(admin): 模型管理與預購模型表格固定名稱欄並可查看完整名稱
+
+**變更檔案**
+- `src/components/StickyNameCell.tsx`（新增）
+- `src/components/AdminFigureList.tsx`
+- `src/components/AdminPreorderList.tsx`
+
+**內容**
+- 兩個表格的「名稱」欄改為固定在左側（sticky），水平捲動查看右側欄位（到貨狀態、售出狀態等）時仍看得到名稱。
+- 名稱由單行截斷改為最多顯示兩行；被截斷時滑鼠移入會顯示完整名稱的 tooltip（以 portal + fixed 定位，不會被表格捲動容器裁切，捲動時自動關閉）。
+- 點擊（手機輕觸）名稱可展開／收合完整名稱。
+- 名稱欄寬：手機 150px、桌面 240px；固定欄使用不透明背景並對齊斑馬紋與 hover 顏色，右側以 inset box-shadow 顯示分隔線。
+
 ## 2026-12-06
 
 ### build(deps): 升級相依套件與 Node.js 26
