@@ -19,8 +19,10 @@ interface Props {
   name: string;
   /** 是否為奇數列（斑馬紋） */
   odd: boolean;
-  /** 備註：有值時名稱旁顯示備註圖示，滑鼠移入顯示完整備註、點擊展開 */
+  /** 備註／說明：有值時名稱旁顯示圖示，滑鼠移入顯示完整內容、點擊展開 */
   note?: string;
+  /** 圖示的無障礙名稱用詞，例如「備註」「說明」，預設「備註」 */
+  noteLabel?: string;
 }
 
 type Tip = { top: number; left: number; maxWidth: number; text: string; preLine: boolean };
@@ -31,7 +33,7 @@ type Tip = { top: number; left: number; maxWidth: number; text: string; preLine:
  * - 點擊（手機輕觸）可展開／收合完整名稱（有備註時一併展開備註）
  * - 有備註時名稱旁顯示備註圖示，滑鼠移入顯示完整備註
  */
-export default function StickyNameCell({ name, odd, note }: Props) {
+export default function StickyNameCell({ name, odd, note, noteLabel = "備註" }: Props) {
   const textRef = useRef<HTMLSpanElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [tip, setTip] = useState<Tip | null>(null);
@@ -88,7 +90,7 @@ export default function StickyNameCell({ name, odd, note }: Props) {
         {note && (
           <button
             type="button"
-            aria-label={expanded ? "收合備註" : "查看備註"}
+            aria-label={`${expanded ? "收合" : "查看"}${noteLabel}`}
             aria-expanded={expanded}
             onMouseEnter={(e) => !expanded && openTip(e.currentTarget, note, true)}
             onMouseLeave={() => setTip(null)}

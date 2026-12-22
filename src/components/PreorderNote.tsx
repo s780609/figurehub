@@ -7,7 +7,7 @@ export function NoteIcon({ className = "h-3 w-3" }: { className?: string }) {
   );
 }
 
-/** 預購備註：保留換行、長字串可換行；只在有填備註時使用 */
+/** 備註／說明文字：保留換行、長字串可換行；只在有內容時使用（預購備註、模型說明共用） */
 export default function PreorderNote({ note, className = "" }: { note: string; className?: string }) {
   return (
     <p className={`flex gap-1.5 text-xs leading-relaxed text-[var(--foreground)]/60 ${className}`}>

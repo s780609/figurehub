@@ -236,7 +236,7 @@ export default function AdminFigureList({
             <tbody>
               {sortedFigures.map((fig, i) => (
                 <tr key={fig.id} className={`group border-b border-[var(--card-border)] last:border-0 hover:bg-[var(--card-bg)]/50 ${i % 2 === 1 ? "bg-[var(--card-bg)]/30" : ""}`}>
-                  <StickyNameCell name={fig.name} odd={i % 2 === 1} />
+                  <StickyNameCell name={fig.name} odd={i % 2 === 1} note={fig.description} noteLabel="說明" />
                   <td className="px-3 py-2.5 whitespace-nowrap"><ConditionBadge condition={fig.condition} /></td>
                   <td className="px-3 py-2.5 whitespace-nowrap text-[var(--foreground)]/60 text-xs">{fig.boxCondition}</td>
                   <td className="px-3 py-2.5 whitespace-nowrap font-medium">NT${fig.price.toLocaleString()}</td>
