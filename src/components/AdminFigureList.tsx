@@ -49,7 +49,10 @@ export default function AdminFigureList({
     else if (filterTab === "sold") list = list.filter((f) => f.soldStatus === "已售出");
     if (search.trim()) {
       const q = search.trim().toLowerCase();
-      list = list.filter((f) => f.name.toLowerCase().includes(q));
+      // 名稱或說明包含關鍵字即符合
+      list = list.filter(
+        (f) => f.name.toLowerCase().includes(q) || (f.description?.toLowerCase().includes(q) ?? false)
+      );
     }
     return list;
   }, [figures, filterTab, search]);
@@ -118,7 +121,7 @@ export default function AdminFigureList({
             </svg>
             <input
               type="text"
-              placeholder="搜尋模型名稱..."
+              placeholder="搜尋名稱或說明..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] py-2 pl-9 pr-3 text-base sm:py-1.5 sm:text-sm outline-none focus:border-[var(--accent)] transition-colors"
