@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import PreorderNote, { NoteIcon } from "./PreorderNote";
 
 /** 固定欄位需要不透明背景，否則水平捲動時後方欄位會透出來；顏色與表格的斑馬紋／hover 對齊 */
 const BG_EVEN = "bg-[var(--background)]";
@@ -18,17 +19,22 @@ interface Props {
   name: string;
   /** 是否為奇數列（斑馬紋） */
   odd: boolean;
+  /** 備註：有值時名稱旁顯示備註圖示，滑鼠移入顯示完整備註、點擊展開 */
+  note?: string;
 }
+
+type Tip = { top: number; left: number; maxWidth: number; text: string; preLine: boolean };
 
 /**
  * 表格中固定在左側的名稱欄位。
  * - 名稱最多顯示兩行，超出時滑鼠移入會顯示完整名稱的 tooltip
- * - 點擊（手機輕觸）可展開／收合完整名稱
+ * - 點擊（手機輕觸）可展開／收合完整名稱（有備註時一併展開備註）
+ * - 有備註時名稱旁顯示備註圖示，滑鼠移入顯示完整備註
  */
-export default function StickyNameCell({ name, odd }: Props) {
+export default function StickyNameCell({ name, odd, note }: Props) {
   const textRef = useRef<HTMLSpanElement>(null);
   const [expanded, setExpanded] = useState(false);
-  const [tip, setTip] = useState<{ top: number; left: number; maxWidth: number } | null>(null);
+  const [tip, setTip] = useState<Tip | null>(null);
 
   // tooltip 為 fixed 定位，捲動時位置會跑掉，直接關閉
   useEffect(() => {
@@ -42,42 +48,66 @@ export default function StickyNameCell({ name, odd }: Props) {
     };
   }, [tip]);
 
-  const showTip = () => {
-    const el = textRef.current;
-    if (!el || expanded) return;
-    const truncated = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
-    if (!truncated) return;
-    const rect = el.getBoundingClientRect();
+  /** 在 anchor 下方顯示 tooltip（fixed 定位，避免被表格的捲動容器裁切） */
+  const openTip = (anchor: HTMLElement, text: string, preLine: boolean) => {
+    const rect = anchor.getBoundingClientRect();
     const maxWidth = Math.min(360, window.innerWidth - 16);
     setTip({
       top: rect.bottom + 6,
       left: Math.max(8, Math.min(rect.left, window.innerWidth - maxWidth - 8)),
       maxWidth,
+      text,
+      preLine,
     });
+  };
+
+  const showNameTip = () => {
+    const el = textRef.current;
+    if (!el || expanded) return;
+    const truncated = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+    if (truncated) openTip(el, name, false);
+  };
+
+  const toggleExpanded = () => {
+    setExpanded((v) => !v);
+    setTip(null);
   };
 
   return (
     <td className={`sticky left-0 z-10 px-3 py-2.5 font-medium ${NAME_COL_WIDTH} ${STICKY_COL_SHADOW} ${odd ? BG_ODD : BG_EVEN} ${BG_HOVER}`}>
-      <span
-        ref={textRef}
-        onMouseEnter={showTip}
-        onMouseLeave={() => setTip(null)}
-        onClick={() => {
-          setExpanded((v) => !v);
-          setTip(null);
-        }}
-        className={`cursor-pointer wrap-anywhere leading-snug ${expanded ? "block" : "line-clamp-2"}`}
-      >
-        {name}
-      </span>
+      <div className="flex items-start gap-1.5">
+        <span
+          ref={textRef}
+          onMouseEnter={showNameTip}
+          onMouseLeave={() => setTip(null)}
+          onClick={toggleExpanded}
+          className={`min-w-0 flex-1 cursor-pointer wrap-anywhere leading-snug ${expanded ? "block" : "line-clamp-2"}`}
+        >
+          {name}
+        </span>
+        {note && (
+          <button
+            type="button"
+            aria-label={expanded ? "收合備註" : "查看備註"}
+            aria-expanded={expanded}
+            onMouseEnter={(e) => !expanded && openTip(e.currentTarget, note, true)}
+            onMouseLeave={() => setTip(null)}
+            onClick={toggleExpanded}
+            className={`mt-[3px] shrink-0 cursor-pointer transition-colors hover:text-[var(--accent)] ${expanded ? "text-[var(--accent)]" : "text-[var(--foreground)]/40"}`}
+          >
+            <NoteIcon className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
+      {expanded && note && <PreorderNote note={note} className="mt-1.5 font-normal" />}
       {tip &&
         createPortal(
           <div
             role="tooltip"
             style={{ top: tip.top, left: tip.left, maxWidth: tip.maxWidth }}
-            className="pointer-events-none fixed z-[60] rounded-md bg-neutral-900 px-2.5 py-1.5 text-xs font-normal leading-relaxed text-white shadow-lg dark:bg-neutral-100 dark:text-neutral-900"
+            className={`pointer-events-none fixed z-[60] rounded-md bg-neutral-900 px-2.5 py-1.5 text-xs font-normal leading-relaxed text-white shadow-lg wrap-anywhere dark:bg-neutral-100 dark:text-neutral-900 ${tip.preLine ? "whitespace-pre-line" : ""}`}
           >
-            {name}
+            {tip.text}
           </div>,
           document.body
         )}

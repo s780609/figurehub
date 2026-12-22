@@ -308,7 +308,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
             <tbody>
               {sortedPreorders.map((p, i) => (
                 <tr key={p.id} className={`group border-b border-[var(--card-border)] last:border-0 hover:bg-[var(--card-bg)]/50 ${i % 2 === 1 ? "bg-[var(--card-bg)]/30" : ""}`}>
-                  <StickyNameCell name={p.name} odd={i % 2 === 1} />
+                  <StickyNameCell name={p.name} odd={i % 2 === 1} note={p.note} />
                   <td className="px-3 py-2.5 whitespace-nowrap text-[var(--foreground)]/60 text-xs">{p.releaseDate}</td>
                   <td className="px-3 py-2.5 whitespace-nowrap font-medium">NT${p.price.toLocaleString()}</td>
                   <td className="px-3 py-2.5 whitespace-nowrap">
