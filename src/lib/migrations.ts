@@ -12,6 +12,25 @@ import { db } from "@/lib/db";
  */
 let completed = false;
 
+let preorderNotePromise: Promise<void> | null = null;
+
+/**
+ * 確保 preorder_figures 有 note（備註）欄位。
+ * 新程式部署後可能早於資料庫變更，所以在第一次讀寫預購資料前自動補上欄位：
+ * - ADD COLUMN IF NOT EXISTS，重複執行不會出錯（冪等）
+ * - 同一個伺服器執行個體只執行一次；失敗會清掉快取，下次再試
+ */
+export function ensurePreorderNoteColumn(): Promise<void> {
+  preorderNotePromise ??= db
+    .execute(sql`ALTER TABLE preorder_figures ADD COLUMN IF NOT EXISTS note text`)
+    .then(() => undefined)
+    .catch((err) => {
+      preorderNotePromise = null;
+      throw err;
+    });
+  return preorderNotePromise;
+}
+
 export async function runPendingMigrations(): Promise<void> {
   if (completed) return;
   try {

@@ -138,7 +138,8 @@ export function parsePreorderForm(formData: FormData) {
   const arrived = str(formData, "arrived") === "true";
   const store = requiredText(formData, "store", "店家", 100);
   const platform = requiredText(formData, "platform", "平台", 100);
-  return { name, releaseDate, price, arrived, store, platform };
+  const note = optionalText(formData, "note", "備註", 1000);
+  return { name, releaseDate, price, arrived, store, platform, note };
 }
 
 /** 驗證資料庫 ID（uuid），避免把任意字串丟進查詢 */

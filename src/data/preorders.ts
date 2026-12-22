@@ -3,6 +3,7 @@ import { isUuid } from "@/lib/validation";
 import { preorderFigures } from "@/lib/schema";
 import { eq, asc } from "drizzle-orm";
 import { getPreorderStatus, type PreorderStatus } from "@/lib/preorderStatus";
+import { ensurePreorderNoteColumn } from "@/lib/migrations";
 
 export interface PreorderFigure {
   id: string;
@@ -15,6 +16,8 @@ export interface PreorderFigure {
   status: PreorderStatus;
   store: string;
   platform: string;
+  /** 備註，未填為 undefined */
+  note?: string;
 }
 
 function mapRow(row: typeof preorderFigures.$inferSelect): PreorderFigure {
@@ -28,11 +31,13 @@ function mapRow(row: typeof preorderFigures.$inferSelect): PreorderFigure {
     status: getPreorderStatus(row.arrived, row.releaseDate),
     store: row.store,
     platform: row.platform,
+    note: row.note ?? undefined,
   };
 }
 
 /** 取得某使用者的所有預購模型 */
 export async function getAllPreorders(userId: string): Promise<PreorderFigure[]> {
+  await ensurePreorderNoteColumn();
   const rows = await db
     .select()
     .from(preorderFigures)
@@ -46,6 +51,7 @@ export async function getAllPreorders(userId: string): Promise<PreorderFigure[]>
 export async function getPreorderById(id: string): Promise<PreorderFigure | null> {
   // 非 uuid 直接回傳 null，避免資料庫拋錯變成 500
   if (!isUuid(id)) return null;
+  await ensurePreorderNoteColumn();
 
   const [row] = await db
     .select()

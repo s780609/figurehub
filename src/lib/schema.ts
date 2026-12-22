@@ -77,6 +77,8 @@ export const preorderFigures = pgTable("preorder_figures", {
   arrived: boolean("arrived").default(false).notNull(),
   store: varchar("store", { length: 255 }).notNull(),
   platform: varchar("platform", { length: 255 }).notNull(),
+  /** 備註（可為空），例如訂單編號、尾款、付款期限 */
+  note: text("note"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

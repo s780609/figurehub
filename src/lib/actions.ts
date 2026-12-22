@@ -7,6 +7,7 @@ import { getSoldFigures, type SoldSort } from "@/data/figures";
 import { defaultDealDate } from "@/lib/dealDate";
 import { getCurrentUserId, isCurrentUserAdmin, signOut } from "@/lib/auth";
 import { isUuid, parseFigureForm, parsePreorderForm } from "@/lib/validation";
+import { ensurePreorderNoteColumn } from "@/lib/migrations";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
@@ -33,6 +34,7 @@ async function requireOwnFigure(id: string, userId: string) {
 
 async function requireOwnPreorder(id: string, userId: string) {
   if (!isUuid(id)) redirect("/admin/preorders");
+  await ensurePreorderNoteColumn();
   const [existing] = await db
     .select()
     .from(preorderFigures)
@@ -154,8 +156,9 @@ export async function createPreorder(formData: FormData) {
   const userId = await getCurrentUserId();
   if (!userId) redirect("/admin/login");
 
-  const { name, releaseDate, price, arrived, store, platform } = parsePreorderForm(formData);
+  const { name, releaseDate, price, arrived, store, platform, note } = parsePreorderForm(formData);
 
+  await ensurePreorderNoteColumn();
   await db.insert(preorderFigures).values({
     userId,
     name,
@@ -164,6 +167,7 @@ export async function createPreorder(formData: FormData) {
     arrived,
     store,
     platform,
+    note,
   });
 
   revalidatePath("/admin/preorders");
@@ -176,11 +180,11 @@ export async function updatePreorder(id: string, formData: FormData) {
 
   await requireOwnPreorder(id, userId);
 
-  const { name, releaseDate, price, arrived, store, platform } = parsePreorderForm(formData);
+  const { name, releaseDate, price, arrived, store, platform, note } = parsePreorderForm(formData);
 
   await db
     .update(preorderFigures)
-    .set({ name, releaseDate, price, arrived, store, platform })
+    .set({ name, releaseDate, price, arrived, store, platform, note })
     .where(eq(preorderFigures.id, id));
 
   revalidatePath("/admin/preorders");

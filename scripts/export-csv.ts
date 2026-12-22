@@ -17,7 +17,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
-import { asc } from "drizzle-orm";
+import { asc, sql } from "drizzle-orm";
 import {
   users,
   figures,
@@ -60,7 +60,8 @@ function write(name: string, rows: Record<string, unknown>[]): void {
 }
 
 async function main(): Promise<void> {
-  // 預購模型
+  // 預購模型（舊資料庫可能還沒有備註欄位，先補上；重複執行不影響）
+  await db.execute(sql`ALTER TABLE preorder_figures ADD COLUMN IF NOT EXISTS note text`);
   const preorders = await db
     .select()
     .from(preorderFigures)
