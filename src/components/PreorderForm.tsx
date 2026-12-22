@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import NameInput from "./NameInput";
+import { useAutoGrow } from "@/lib/useAutoGrow";
 import type { PreorderFigure } from "@/data/preorders";
 import SubmitButton from "./SubmitButton";
 import { getPreorderStatus } from "@/lib/preorderStatus";
@@ -28,6 +29,8 @@ export default function PreorderForm({ action, preorder }: Props) {
   const [year, setYear] = useState(defaultYear);
   const [month, setMonth] = useState(defaultMonth);
   const [arrived, setArrived] = useState(preorder?.arrived ?? false);
+  // 備註欄跟著內容長高，不需在框內捲動即可看完
+  const { ref: noteRef, resize: resizeNote } = useAutoGrow();
 
   return (
     <form
@@ -122,6 +125,24 @@ export default function PreorderForm({ action, preorder }: Props) {
             className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2 text-base outline-none focus:border-[var(--accent)]"
           />
         </div>
+      </div>
+
+      {/* 備註 */}
+      <div>
+        <label htmlFor="note" className="mb-1 block text-base font-medium">
+          備註
+        </label>
+        <textarea
+          ref={noteRef}
+          id="note"
+          name="note"
+          rows={2}
+          maxLength={1000}
+          defaultValue={preorder?.note}
+          onInput={resizeNote}
+          placeholder="例如：訂單編號、尾款金額、付款期限"
+          className="block w-full resize-none overflow-hidden wrap-anywhere rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2 text-base outline-none placeholder:text-[var(--foreground)]/30 focus:border-[var(--accent)]"
+        />
       </div>
 
       {/* 是否到貨 */}
