@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Figure } from "@/data/figures";
 import SkeletonImage from "./SkeletonImage";
+import CardDescription from "./CardDescription";
 
 const BOX_COLORS: Record<string, string> = {
   佳: "bg-emerald-600",
@@ -62,6 +63,7 @@ export default function FigureCard({ figure, basePath = "" }: { figure: Figure; 
             {figure.saleMethod}
           </span>
         </div>
+        {figure.description && <CardDescription text={figure.description} />}
         <div className="mt-2 flex items-center justify-between">
           <span className="text-lg font-bold text-[var(--accent)]">
             NT${figure.price.toLocaleString()}
