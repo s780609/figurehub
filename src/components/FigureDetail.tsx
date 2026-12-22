@@ -142,7 +142,7 @@ export default function FigureDetail({ figure, seller, backHref, backLabel }: Pr
 
       {/* 說明 */}
       {figure.description && (
-        <p className="mb-8 rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4 leading-relaxed">
+        <p className="mb-8 whitespace-pre-line wrap-anywhere rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4 leading-relaxed">
           {figure.description}
         </p>
       )}
