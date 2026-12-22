@@ -1,6 +1,6 @@
 "use client";
 
-import { useAutoGrow } from "@/lib/useAutoGrow";
+import AutoGrowTextarea from "./AutoGrowTextarea";
 
 interface Props {
   defaultValue?: string;
@@ -11,11 +11,8 @@ interface Props {
  * 名稱仍視為單行資料：Enter 送出表單（與原本 input 行為一致），貼上的換行會轉成空格。
  */
 export default function NameInput({ defaultValue }: Props) {
-  const { ref, resize } = useAutoGrow();
-
   return (
-    <textarea
-      ref={ref}
+    <AutoGrowTextarea
       id="name"
       name="name"
       required
@@ -35,9 +32,8 @@ export default function NameInput({ defaultValue }: Props) {
           el.value = el.value.replace(/[\r\n]+/g, " ");
           el.setSelectionRange(pos, pos);
         }
-        resize();
       }}
-      className="block w-full resize-none overflow-hidden wrap-anywhere rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2 text-base leading-normal outline-none focus:border-[var(--accent)]"
+      className="rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2 text-base leading-normal outline-none focus:border-[var(--accent)]"
     />
   );
 }

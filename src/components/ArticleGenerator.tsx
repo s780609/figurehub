@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Figure } from "@/data/figures";
-import { useAutoGrow } from "@/lib/useAutoGrow";
+import AutoGrowTextarea from "./AutoGrowTextarea";
 import { conditionColor, saleMethodColor } from "@/lib/badgeColors";
 
 type ArticleType = "sell" | "bid";
@@ -179,8 +179,6 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
   const [isManuallyEdited, setIsManuallyEdited] = useState(false);
 
   const displayArticle = isManuallyEdited ? editedArticle : article;
-  // 預覽框跟著文章內容長高，整篇文章不需在框內捲動即可看完
-  const { ref: previewRef } = useAutoGrow(selectedFigures.length > 0 ? displayArticle : undefined);
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(displayArticle);
@@ -298,11 +296,11 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
             <>
               <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4">
                 <label className="mb-2 block text-sm font-semibold">說明</label>
-                <AutoGrowTextarea value={description} onChange={setDescription} />
+                <FieldTextarea value={description} onChange={setDescription} />
               </div>
               <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4">
                 <label className="mb-2 block text-sm font-semibold">備註</label>
-                <AutoGrowTextarea value={note} onChange={setNote} />
+                <FieldTextarea value={note} onChange={setNote} />
               </div>
             </>
           ) : (
@@ -318,11 +316,11 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
               </div>
               <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4">
                 <label className="mb-2 block text-sm font-semibold">說明</label>
-                <AutoGrowTextarea value={bidDescription} onChange={setBidDescription} />
+                <FieldTextarea value={bidDescription} onChange={setBidDescription} />
               </div>
               <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4">
                 <label className="mb-2 block text-sm font-semibold">備註</label>
-                <AutoGrowTextarea value={bidNote} onChange={setBidNote} />
+                <FieldTextarea value={bidNote} onChange={setBidNote} />
               </div>
             </>
           )}
@@ -362,14 +360,14 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
         {selectedFigures.length === 0 ? (
           <p className="text-sm text-[var(--foreground)]/40 py-8 text-center">請至少勾選一個模型</p>
         ) : (
-          <textarea
-            ref={previewRef}
+          // 預覽框跟著文章內容長高，整篇文章不需在框內捲動即可看完
+          <AutoGrowTextarea
             value={displayArticle}
             onChange={(e) => {
               setEditedArticle(e.target.value);
               setIsManuallyEdited(true);
             }}
-            className="block w-full resize-none overflow-hidden wrap-anywhere rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-4 text-sm leading-relaxed min-h-[300px] focus:border-[var(--accent)] focus:outline-none transition-colors"
+            className="rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-4 text-sm leading-relaxed min-h-[300px] focus:border-[var(--accent)] focus:outline-none transition-colors"
           />
         )}
       </div>
@@ -377,16 +375,14 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
   );
 }
 
-/** 跟著內容自動長高的 textarea（最少 3 行），內容不需在框內捲動即可看完 */
-function AutoGrowTextarea({ value, onChange }: { value: string; onChange: (value: string) => void }) {
-  const { ref } = useAutoGrow(value);
+/** 說明／備註欄（最少 3 行，跟著內容長高） */
+function FieldTextarea({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
-    <textarea
-      ref={ref}
+    <AutoGrowTextarea
       value={value}
       onChange={(e) => onChange(e.target.value)}
       rows={3}
-      className="block w-full resize-none overflow-hidden wrap-anywhere rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none transition-colors"
+      className="rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none transition-colors"
     />
   );
 }
