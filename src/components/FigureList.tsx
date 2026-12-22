@@ -6,7 +6,8 @@ import type { Figure, SoldStatus, SaleMethod } from "@/data/figures";
 import FigureCard from "./FigureCard";
 import SellerFigureTable from "./SellerFigureTable";
 import ViewToggle from "./ViewToggle";
-import { useViewMode, viewClass } from "@/lib/useViewMode";
+import ViewRoot from "./ViewRoot";
+import { useViewMode, showView } from "@/lib/useViewMode";
 
 type SoldFilter = SoldStatus | "all";
 type SaleFilter = SaleMethod | "all";
@@ -28,8 +29,6 @@ export default function FigureList({ figures, basePath = "" }: { figures: Figure
 
   // 表格／卡片模式：記住上次的選擇；沒選過時桌面表格、手機卡片
   const [view, changeView] = useViewMode("seller-view");
-  const tableCls = viewClass(view, "table");
-  const cardCls = viewClass(view, "card");
 
   // 同步 URL query string
   useEffect(() => {
@@ -48,7 +47,7 @@ export default function FigureList({ figures, basePath = "" }: { figures: Figure
   });
 
   return (
-    <>
+    <ViewRoot storageKey="seller-view" view={view}>
       {/* 過濾器 */}
       <div className="mb-6 flex justify-center gap-4">
         <div className="flex items-center gap-2">
@@ -90,9 +89,9 @@ export default function FigureList({ figures, basePath = "" }: { figures: Figure
         </p>
       ) : (
         <>
-          {tableCls !== null && <SellerFigureTable figures={filtered} basePath={basePath} className={tableCls} />}
-          {cardCls !== null && (
-            <div className={`grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:gap-6 ${cardCls}`}>
+          {showView(view, "table") && <div data-view-pane="table"><SellerFigureTable figures={filtered} basePath={basePath} /></div>}
+          {showView(view, "card") && (
+            <div data-view-pane="card" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:gap-6">
               {filtered.map((fig) => (
                 <FigureCard key={fig.id} figure={fig} basePath={basePath} />
               ))}
@@ -100,6 +99,6 @@ export default function FigureList({ figures, basePath = "" }: { figures: Figure
           )}
         </>
       )}
-    </>
+    </ViewRoot>
   );
 }

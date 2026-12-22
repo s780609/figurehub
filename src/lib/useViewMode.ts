@@ -1,37 +1,68 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 export type ViewMode = "table" | "card";
 
-/**
- * 表格／卡片模式：記住使用者的選擇（localStorage）。
- *
- * 伺服器產生頁面時不知道螢幕寬度，也讀不到 localStorage，所以掛載前回傳 null（自動）：
- * 兩種模式都先畫出來，由 CSS 依寬度只顯示一種（手機卡片、640px 以上表格），避免先出現錯的模式再跳成正確的。
- * 掛載後換成上次的選擇；沒選過就依目前寬度決定。
- */
-export function useViewMode(storageKey: string) {
-  const [view, setView] = useState<ViewMode | null>(null);
+const MAX_AGE = 60 * 60 * 24 * 365;
+const CHANGE_EVENT = "view-mode-change";
 
-  useEffect(() => {
-    const saved = localStorage.getItem(storageKey);
-    setView(saved === "table" || saved === "card" ? saved : window.innerWidth < 640 ? "card" : "table");
-  }, [storageKey]);
+/** 讀取記住的選擇：cookie 優先，其次是舊版存在 localStorage 的選擇（沿用既有使用者的設定） */
+function readSaved(key: string): ViewMode | null {
+  const m = document.cookie.match(new RegExp(`(?:^|; )${key}=(table|card)(?:;|$)`));
+  if (m) return m[1] as ViewMode;
+  try {
+    const v = localStorage.getItem(key);
+    if (v === "table" || v === "card") return v;
+  } catch {}
+  return null;
+}
+
+function subscribe(onChange: () => void) {
+  window.addEventListener(CHANGE_EVENT, onChange);
+  // 沒選過時依寬度決定，旋轉螢幕或調整視窗時跟著變（與接手前的 CSS 一致）
+  window.addEventListener("resize", onChange);
+  return () => {
+    window.removeEventListener(CHANGE_EVENT, onChange);
+    window.removeEventListener("resize", onChange);
+  };
+}
+
+/**
+ * 表格／卡片模式，選擇記在 cookie（`<key>=table|card`）。
+ *
+ * - 伺服器產生的畫面回傳 null：兩種模式都畫出，交給 ViewRoot 的內嵌 script 與 globals.css 決定顯示哪一種
+ *   （有選過依 cookie，沒選過依寬度：手機卡片、640px 以上表格），所以瀏覽器接手前就是正確的模式，不會閃。
+ *   伺服器不讀 cookie：首頁、賣家頁有 60 秒快取，讀 cookie 會讓每次訪問都重新產生頁面。
+ * - 瀏覽器接手後（或站內換頁直接在瀏覽器產生時）回傳實際模式，只留下一種模式的 DOM。
+ */
+export function useViewMode(key: string) {
+  const view = useSyncExternalStore<ViewMode | null>(
+    subscribe,
+    () => readSaved(key) ?? (window.innerWidth < 640 ? "card" : "table"),
+    () => null,
+  );
 
   const changeView = (v: ViewMode) => {
-    setView(v);
-    localStorage.setItem(storageKey, v);
+    document.cookie = `${key}=${v}; path=/; max-age=${MAX_AGE}; samesite=lax`;
+    try {
+      localStorage.removeItem(key);
+    } catch {}
+    window.dispatchEvent(new Event(CHANGE_EVENT));
   };
 
   return [view, changeView] as const;
 }
 
+/** 這個模式要不要畫：接手前（null）兩種都畫，由 CSS 決定顯示哪一種 */
+export function showView(view: ViewMode | null, target: ViewMode): boolean {
+  return view === null || view === target;
+}
+
 /**
- * 某個模式要不要畫、要加什麼 class：null 表示不畫；
- * 自動（掛載前）時兩種都畫，用 CSS 依寬度隱藏其中一種（不覆蓋元素本身的 display）。
+ * ViewRoot 的內嵌 script：在瀏覽器畫出列表之前執行，把記住的選擇寫到外層的 data-view，
+ * globals.css 依此隱藏另一種模式。key 只會是程式內的固定字串。
  */
-export function viewClass(view: ViewMode | null, target: ViewMode): string | null {
-  if (view === null) return target === "table" ? "max-sm:hidden" : "sm:hidden";
-  return view === target ? "" : null;
+export function viewModeScript(key: string): string {
+  return `(function(e){try{var m=document.cookie.match(/(?:^|; )${key}=(table|card)(?:;|$)/),v=m?m[1]:localStorage.getItem(${JSON.stringify(key)});if(v==="table"||v==="card")e.setAttribute("data-view",v)}catch(_){}})(document.currentScript.parentElement)`;
 }

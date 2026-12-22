@@ -8,7 +8,8 @@ import StickyNameCell from "./StickyNameCell";
 import { NAME_COL_WIDTH, STICKY_COL_SHADOW } from "@/lib/tableStyles";
 import NoteText from "./NoteText";
 import ViewToggle from "./ViewToggle";
-import { useViewMode, viewClass } from "@/lib/useViewMode";
+import ViewRoot from "./ViewRoot";
+import { useViewMode, showView } from "@/lib/useViewMode";
 import { conditionColor, saleMethodColor } from "@/lib/badgeColors";
 
 type SortKey =
@@ -41,8 +42,6 @@ export default function AdminFigureList({
   cycleSoldStatusAction,
 }: Props) {
   const [view, changeView] = useViewMode("admin-view");
-  const tableCls = viewClass(view, "table");
-  const cardCls = viewClass(view, "card");
   const [sortKey, setSortKey] = useState<SortKey | null>(null);
   const [sortDir, setSortDir] = useState<SortDir>("asc");
   const [filterTab, setFilterTab] = useState<FilterTab>("all");
@@ -105,7 +104,7 @@ export default function AdminFigureList({
   }
 
   return (
-    <>
+    <ViewRoot storageKey="admin-view" view={view}>
       {/* 工具列 */}
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:flex-1 sm:min-w-0">
@@ -154,8 +153,8 @@ export default function AdminFigureList({
       )}
 
       {/* 表格模式 */}
-      {tableCls !== null && sortedFigures.length > 0 && (
-        <div className={`overflow-x-auto rounded-lg border border-[var(--card-border)] ${tableCls}`}>
+      {showView(view, "table") && sortedFigures.length > 0 && (
+        <div data-view-pane="table" className="overflow-x-auto rounded-lg border border-[var(--card-border)]">
           <table className="min-w-[800px] w-full text-left text-sm">
             <thead className="border-b border-[var(--card-border)] bg-[var(--card-bg)]">
               <tr>
@@ -235,8 +234,8 @@ export default function AdminFigureList({
       )}
 
       {/* 卡片模式 */}
-      {cardCls !== null && sortedFigures.length > 0 && (
-        <div className={`grid gap-3 sm:grid-cols-2 ${cardCls}`}>
+      {showView(view, "card") && sortedFigures.length > 0 && (
+        <div data-view-pane="card" className="grid gap-3 sm:grid-cols-2">
           {sortedFigures.map((fig) => (
             <div key={fig.id} className="flex flex-col rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] overflow-hidden">
               <div className="flex flex-1">
@@ -281,7 +280,7 @@ export default function AdminFigureList({
           ))}
         </div>
       )}
-    </>
+    </ViewRoot>
   );
 }
 

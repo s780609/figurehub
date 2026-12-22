@@ -9,7 +9,8 @@ import Spinner from "./Spinner";
 import CardDescription from "./CardDescription";
 import { PUBLIC_NAME_COL } from "@/lib/tableStyles";
 import ViewToggle from "./ViewToggle";
-import { useViewMode, viewClass } from "@/lib/useViewMode";
+import ViewRoot from "./ViewRoot";
+import { useViewMode, showView } from "@/lib/useViewMode";
 import { conditionColor, BOX_COLORS, saleMethodColor } from "@/lib/badgeColors";
 
 interface Props {
@@ -19,8 +20,6 @@ interface Props {
 
 export default function HomeFigureList({ initialItems, initialHasMore }: Props) {
   const [view, changeView] = useViewMode("home-view");
-  const tableCls = viewClass(view, "table");
-  const cardCls = viewClass(view, "card");
   const [items, setItems] = useState(initialItems);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [sort, setSort] = useState<SoldSort>("latest");
@@ -88,15 +87,15 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
   }
 
   return (
-    <>
+    <ViewRoot storageKey="home-view" view={view}>
       {/* 切換按鈕 */}
       <div className="mb-4 flex justify-end">
         <ViewToggle view={view} onChange={changeView} />
       </div>
 
       {/* 表格模式 */}
-      {tableCls !== null && (
-        <div className={`overflow-x-auto rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] ${tableCls}`}>
+      {showView(view, "table") && (
+        <div data-view-pane="table" className="overflow-x-auto rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)]">
           <table className="w-full text-left text-base">
             <thead className="border-b border-[var(--card-border)] text-sm text-[var(--foreground)]/60">
               <tr>
@@ -171,8 +170,8 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
       )}
 
       {/* 卡片模式 */}
-      {cardCls !== null && (
-        <div className={`grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:gap-6 ${cardCls}`}>
+      {showView(view, "card") && (
+        <div data-view-pane="card" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:gap-6">
           {items.map((fig) => (
             <Link
               key={fig.id}
@@ -242,6 +241,6 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
       <div ref={sentinelRef} className="flex justify-center py-6">
         {loading && <Spinner className="h-6 w-6" />}
       </div>
-    </>
+    </ViewRoot>
   );
 }

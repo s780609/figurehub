@@ -7,17 +7,9 @@ import { conditionColor, BOX_COLORS, saleMethodColor, soldStatusColor } from "@/
 const BADGE = "inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium text-white";
 
 /** 賣家頁的表格模式：欄位對應卡片上的資訊 */
-export default function SellerFigureTable({
-  figures,
-  basePath = "",
-  className = "",
-}: {
-  figures: Figure[];
-  basePath?: string;
-  className?: string;
-}) {
+export default function SellerFigureTable({ figures, basePath = "" }: { figures: Figure[]; basePath?: string }) {
   return (
-    <div className={`overflow-x-auto rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] ${className}`}>
+    <div className="overflow-x-auto rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)]">
       <table className="w-full text-left text-base">
         <thead className="border-b border-[var(--card-border)] text-sm text-[var(--foreground)]/60">
           <tr>

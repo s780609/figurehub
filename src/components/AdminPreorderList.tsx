@@ -10,7 +10,8 @@ import NoteText from "./NoteText";
 import StickyNameCell from "./StickyNameCell";
 import { NAME_COL_WIDTH, STICKY_COL_SHADOW } from "@/lib/tableStyles";
 import ViewToggle from "./ViewToggle";
-import { useViewMode, viewClass } from "@/lib/useViewMode";
+import ViewRoot from "./ViewRoot";
+import { useViewMode, showView } from "@/lib/useViewMode";
 
 type SortKey = "name" | "releaseDate" | "price" | "store" | "platform" | "status";
 type SortDir = "asc" | "desc";
@@ -37,8 +38,6 @@ interface Props {
 
 export default function AdminPreorderList({ preorders, deleteAction, toggleArrivedAction }: Props) {
   const [view, changeView] = useViewMode("admin-preorder-view");
-  const tableCls = viewClass(view, "table");
-  const cardCls = viewClass(view, "card");
   const [showChart, setShowChart] = useState(false);
   const [showTimeline, setShowTimeline] = useState(false);
   const [sortKey, setSortKey] = useState<SortKey | null>("status");
@@ -108,7 +107,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
   }
 
   return (
-    <>
+    <ViewRoot storageKey="admin-preorder-view" view={view}>
       {/* 統計卡片 */}
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-lg bg-[var(--card-bg)] p-3.5">
@@ -237,8 +236,8 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
       )}
 
       {/* 表格模式 */}
-      {tableCls !== null && sortedPreorders.length > 0 && (
-        <div className={`overflow-x-auto rounded-lg border border-[var(--card-border)] ${tableCls}`}>
+      {showView(view, "table") && sortedPreorders.length > 0 && (
+        <div data-view-pane="table" className="overflow-x-auto rounded-lg border border-[var(--card-border)]">
           <table className="min-w-[700px] w-full text-left text-sm">
             <thead className="border-b border-[var(--card-border)] bg-[var(--card-bg)]">
               <tr>
@@ -309,8 +308,8 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
       )}
 
       {/* 卡片模式 */}
-      {cardCls !== null && sortedPreorders.length > 0 && (
-        <div className={`grid gap-3 sm:grid-cols-2 ${cardCls}`}>
+      {showView(view, "card") && sortedPreorders.length > 0 && (
+        <div data-view-pane="card" className="grid gap-3 sm:grid-cols-2">
           {sortedPreorders.map((p) => (
             <div key={p.id} className="flex flex-col rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] overflow-hidden">
               <div className="min-w-0 flex-1 p-4">
@@ -344,7 +343,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
           ))}
         </div>
       )}
-    </>
+    </ViewRoot>
   );
 }
 

@@ -62,3 +62,36 @@ body {
 #ECPayPayment * {
   color-scheme: light;
 }
+
+/*
+ * 表格／卡片模式（useViewMode、ViewRoot、ViewToggle）：瀏覽器接手前由這裡決定顯示哪一種，避免閃爍。
+ * 有選過：ViewRoot 的內嵌 script 讀 cookie 設定 data-view；沒選過：依寬度（手機卡片、640px 以上表格）。
+ * 不放在 @layer 裡，優先於元素本身的 Tailwind display（grid、block）。
+ */
+[data-view="table"] [data-view-pane="card"],
+[data-view="card"] [data-view-pane="table"] {
+  display: none;
+}
+[data-view="table"] [data-view-btn="table"],
+[data-view="card"] [data-view-btn="card"] {
+  background-color: var(--accent);
+  color: #fff;
+}
+@media (width < 40rem) {
+  [data-view-root]:not([data-view]) [data-view-pane="table"] {
+    display: none;
+  }
+  [data-view-root]:not([data-view]) [data-view-btn="card"] {
+    background-color: var(--accent);
+    color: #fff;
+  }
+}
+@media (width >= 40rem) {
+  [data-view-root]:not([data-view]) [data-view-pane="card"] {
+    display: none;
+  }
+  [data-view-root]:not([data-view]) [data-view-btn="table"] {
+    background-color: var(--accent);
+    color: #fff;
+  }
+}
