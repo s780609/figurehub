@@ -16,6 +16,10 @@
 
 請永遠遵守這條規則，任何情況都不要例外。
 
+## Git 推送政策
+- 完成並 commit 後，**直接推送到 `main`**（同時推到當前工作分支），不需要再詢問我。
+- 推送前先 `git fetch origin main`，確認可快轉（fast-forward）；若 main 有我沒有的新 commit，先合併再推，不要 force push。
+
 ## Output Rules（嚴格遵守，絕對不可跳過）
 
 用中文回答
