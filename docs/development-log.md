@@ -2,6 +2,23 @@
 
 ## 2026-12-19
 
+### feat(ui): 公開頁提示框改成自訂樣式
+
+**變更檔案**
+- `src/lib/useTooltip.tsx`（新增）
+- `src/components/ClampText.tsx`（新增）
+- `src/components/StickyNameCell.tsx`
+- `src/components/CardDescription.tsx`
+- `src/components/FigureCard.tsx`
+- `src/components/HomeFigureList.tsx`
+
+**內容**
+- 原本公開頁（首頁、賣家頁）卡片名稱與說明用瀏覽器內建的 `title` 提示框：出現慢、不分是否截斷都會出現、不保留換行樣式且與後台不一致。
+- 將後台名稱欄的自訂 tooltip 抽成 `useTooltip()`（fixed 定位、放到 `body` 不被裁切、捲動或調整視窗時關閉）與 `isTruncated()`；`StickyNameCell` 改用它，行為不變。
+- 新增 `ClampText`：限制行數的文字，被截斷時滑鼠移入立即顯示完整內容（說明保留換行）。用於首頁、賣家頁卡片名稱，以及卡片與表格的說明（`CardDescription`）。
+- 只回應滑鼠（`pointerType === "mouse"`）：卡片整張是連結，手機輕觸直接進詳情頁，不顯示 tooltip。
+- 驗證：截斷的名稱與 6 行說明會顯示完整內容（換行保留），未截斷的不顯示；捲動時關閉；手機輕觸不出現；公開頁已無 `title` 屬性；後台名稱與說明圖示的 tooltip、點擊展開照常。
+
 ### style(ui): 統一表格名稱欄手機寬度
 
 **變更檔案**
