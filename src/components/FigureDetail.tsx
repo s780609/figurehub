@@ -68,7 +68,7 @@ export default function FigureDetail({ figure, seller, backHref, backLabel }: Pr
 
       {/* 標題區 */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold sm:text-3xl">{figure.name}</h1>
+        <h1 className="wrap-anywhere text-2xl font-bold sm:text-3xl">{figure.name}</h1>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <span
             className={`inline-block rounded-full px-3 py-1 text-base font-medium text-white ${
