@@ -2,6 +2,17 @@
 
 ## 2026-12-19
 
+### feat(admin): 模型管理卡片模式顯示說明
+
+**變更檔案**
+- `src/components/AdminFigureList.tsx`
+- `src/components/PreorderNote.tsx`
+
+**內容**
+- 模型管理「卡片模式」在標籤下方顯示說明（有填才顯示，保留換行、長字串可換行）。
+- 說明上限 5000 字，為避免卡片過長，預設最多顯示 3 行；超出時出現「顯示全部」可展開，展開後可「收合」。3 行以內直接完整顯示、不出現按鈕。
+- `PreorderNote` 改為 client component 並新增 `collapsible` 參數；預購卡片、時間軸與表格展開的備註未使用此參數，維持完整顯示。
+
 ### feat(admin): 模型表格名稱旁顯示說明圖示
 
 **變更檔案**
