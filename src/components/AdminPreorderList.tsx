@@ -60,7 +60,10 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
     else if (filterTab === "abnormal") list = list.filter((p) => p.status === "異常");
     if (search.trim()) {
       const q = search.trim().toLowerCase();
-      list = list.filter((p) => p.name.toLowerCase().includes(q));
+      // 名稱或備註包含關鍵字即符合（例如用訂單編號找預購）
+      list = list.filter(
+        (p) => p.name.toLowerCase().includes(q) || (p.note?.toLowerCase().includes(q) ?? false)
+      );
     }
     return list;
   }, [preorders, filterTab, search]);
@@ -159,7 +162,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
             </svg>
             <input
               type="text"
-              placeholder="搜尋預購名稱..."
+              placeholder="搜尋名稱或備註..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] py-2 pl-9 pr-3 text-base sm:py-1.5 sm:text-sm outline-none focus:border-[var(--accent)] transition-colors"
