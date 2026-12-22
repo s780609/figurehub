@@ -24,11 +24,12 @@ export default function FigureList({ figures, basePath = "" }: { figures: Figure
     return "all";
   });
 
-  // 表格／卡片模式：預設卡片，記住使用者上次的選擇
+  // 表格／卡片模式：記住使用者上次的選擇；沒有選過時，桌面預設表格、手機預設卡片（與首頁一致）
   const [view, setView] = useState<"table" | "card">("card");
   useEffect(() => {
     const saved = localStorage.getItem("seller-view");
     if (saved === "table" || saved === "card") setView(saved);
+    else setView(window.innerWidth < 640 ? "card" : "table");
   }, []);
   const changeView = (v: "table" | "card") => {
     setView(v);
