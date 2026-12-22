@@ -173,10 +173,11 @@ export default function PreorderTimeline({ preorders }: Props) {
             {(monthData.get(expandedMonth) || []).map((p) => (
               <div
                 key={p.id}
-                className="flex items-center justify-between gap-3 rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-3"
+                className="flex flex-col gap-2 rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium leading-snug">{p.name}</p>
+                  {/* 名稱完整換行顯示；手機上價格與按鈕移到下方，讓名稱有完整寬度 */}
+                  <p className="font-medium leading-snug wrap-anywhere">{p.name}</p>
                   <div className="mt-1 flex flex-wrap gap-1.5">
                     <span className="inline-block rounded-full bg-gray-500 px-2 py-0.5 text-xs font-medium text-white">
                       {p.store}
@@ -186,7 +187,7 @@ export default function PreorderTimeline({ preorders }: Props) {
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex shrink-0 items-center justify-end gap-3">
                   <span className="text-base font-bold text-[var(--accent)]">
                     NT${p.price.toLocaleString()}
                   </span>
