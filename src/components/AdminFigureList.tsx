@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Figure } from "@/data/figures";
 import Spinner from "./Spinner";
 import StickyNameCell, { NAME_COL_WIDTH, STICKY_COL_SHADOW } from "./StickyNameCell";
+import PreorderNote from "./PreorderNote";
 
 type SortKey =
   | "name"
@@ -288,6 +289,7 @@ export default function AdminFigureList({
                     <SaleMethodBadge figId={fig.id} saleMethod={fig.saleMethod} cycleAction={cycleSaleMethodAction} />
                     <span className="inline-block rounded-full border border-[var(--card-border)] px-2 py-0.5 text-xs text-[var(--foreground)]/60">{fig.shippingMethod}</span>
                   </div>
+                  {fig.description && <PreorderNote note={fig.description} className="mt-2" collapsible />}
                 </div>
                 {fig.media.find((m) => m.type === "image") && (
                   <div className="w-24 shrink-0 flex items-center justify-center bg-neutral-100 dark:bg-neutral-800">
