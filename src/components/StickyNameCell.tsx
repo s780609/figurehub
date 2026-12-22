@@ -2,18 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { NAME_COL_WIDTH, STICKY_COL_SHADOW } from "@/lib/tableStyles";
 import PreorderNote, { NoteIcon } from "./PreorderNote";
 
 /** 固定欄位需要不透明背景，否則水平捲動時後方欄位會透出來；顏色與表格的斑馬紋／hover 對齊 */
 const BG_EVEN = "bg-[var(--background)]";
 const BG_ODD = "bg-[color-mix(in_srgb,var(--card-bg)_30%,var(--background))]";
 const BG_HOVER = "group-hover:bg-[color-mix(in_srgb,var(--card-bg)_50%,var(--background))]";
-
-/** 固定欄位右側分隔線（table 為 border-collapse，用 box-shadow 才會跟著固定欄位走） */
-export const STICKY_COL_SHADOW = "shadow-[inset_-1px_0_0_var(--card-border)]";
-
-/** 名稱欄寬度：手機版收窄，避免固定欄位吃掉太多畫面 */
-export const NAME_COL_WIDTH = "w-[150px] min-w-[150px] max-w-[150px] sm:w-[240px] sm:min-w-[240px] sm:max-w-[240px]";
 
 interface Props {
   name: string;

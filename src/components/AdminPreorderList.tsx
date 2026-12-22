@@ -7,7 +7,8 @@ import type { PreorderFigure } from "@/data/preorders";
 import type { PreorderStatus } from "@/lib/preorderStatus";
 import Spinner from "./Spinner";
 import PreorderNote from "./PreorderNote";
-import StickyNameCell, { NAME_COL_WIDTH, STICKY_COL_SHADOW } from "./StickyNameCell";
+import StickyNameCell from "./StickyNameCell";
+import { NAME_COL_WIDTH, STICKY_COL_SHADOW } from "@/lib/tableStyles";
 import ViewToggle from "./ViewToggle";
 import { useViewMode, viewClass } from "@/lib/useViewMode";
 

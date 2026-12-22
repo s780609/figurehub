@@ -1,11 +1,8 @@
 import Link from "next/link";
 import type { Figure } from "@/data/figures";
 import CardDescription from "./CardDescription";
+import { PUBLIC_NAME_COL } from "@/lib/tableStyles";
 import { conditionColor, BOX_COLORS, saleMethodColor, soldStatusColor } from "@/lib/badgeColors";
-
-/** 名稱欄固定在左側：手機水平捲動時仍看得到名稱（與首頁表格一致） */
-const NAME_COL =
-  "sticky left-0 z-10 w-[160px] min-w-[160px] max-w-[160px] sm:w-auto sm:min-w-[240px] sm:max-w-none bg-[var(--card-bg)] px-4 py-3 shadow-[inset_-1px_0_0_var(--card-border)]";
 
 const BADGE = "inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium text-white";
 
@@ -24,7 +21,7 @@ export default function SellerFigureTable({
       <table className="w-full text-left text-base">
         <thead className="border-b border-[var(--card-border)] text-sm text-[var(--foreground)]/60">
           <tr>
-            <th className={`${NAME_COL} font-medium`}>模型名稱</th>
+            <th className={`${PUBLIC_NAME_COL} font-medium`}>模型名稱</th>
             <th className="whitespace-nowrap px-4 py-3 font-medium">狀況</th>
             <th className="whitespace-nowrap px-4 py-3 font-medium">盒況</th>
             <th className="whitespace-nowrap px-4 py-3 font-medium">交易方式</th>
@@ -36,7 +33,7 @@ export default function SellerFigureTable({
         <tbody>
           {figures.map((fig) => (
             <tr key={fig.id} className="border-b border-[var(--card-border)] last:border-b-0">
-              <td className={NAME_COL}>
+              <td className={PUBLIC_NAME_COL}>
                 <Link
                   href={`${basePath}/figure/${fig.id}`}
                   className="wrap-anywhere font-medium hover:text-[var(--accent)] hover:underline"

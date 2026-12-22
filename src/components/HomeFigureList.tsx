@@ -7,6 +7,7 @@ import { loadSoldFigures } from "@/lib/actions";
 import SkeletonImage from "./SkeletonImage";
 import Spinner from "./Spinner";
 import CardDescription from "./CardDescription";
+import { PUBLIC_NAME_COL } from "@/lib/tableStyles";
 import ViewToggle from "./ViewToggle";
 import { useViewMode, viewClass } from "@/lib/useViewMode";
 import { conditionColor, BOX_COLORS, saleMethodColor } from "@/lib/badgeColors";
@@ -100,7 +101,7 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
             <thead className="border-b border-[var(--card-border)] text-sm text-[var(--foreground)]/60">
               <tr>
                 {/* 名稱欄固定在左側：手機水平捲動時仍看得到名稱 */}
-                <th className="sticky left-0 z-10 w-[160px] min-w-[160px] max-w-[160px] sm:w-auto sm:min-w-[240px] sm:max-w-none bg-[var(--card-bg)] px-4 py-3 font-medium shadow-[inset_-1px_0_0_var(--card-border)]">模型名稱</th>
+                <th className={`${PUBLIC_NAME_COL} font-medium`}>模型名稱</th>
                 <th className="whitespace-nowrap px-4 py-3 font-medium">狀況</th>
                 <th className="whitespace-nowrap px-4 py-3 font-medium">銷售方式</th>
                 <th className="whitespace-nowrap px-4 py-3 text-right font-medium">
@@ -122,7 +123,7 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
                   key={fig.id}
                   className="border-b border-[var(--card-border)] last:border-b-0"
                 >
-                  <td className="sticky left-0 z-10 w-[160px] min-w-[160px] max-w-[160px] sm:w-auto sm:min-w-[240px] sm:max-w-none bg-[var(--card-bg)] px-4 py-3 shadow-[inset_-1px_0_0_var(--card-border)]">
+                  <td className={PUBLIC_NAME_COL}>
                     <Link
                       href={`/figure/${fig.id}`}
                       className="wrap-anywhere font-medium hover:text-[var(--accent)] hover:underline"
