@@ -2,6 +2,41 @@
 
 ## 2026-12-19
 
+### security: 資安全面檢查與修正
+
+**變更檔案**
+- `src/lib/auth.ts`
+- `src/data/figures.ts`
+- `src/lib/actions.ts`
+- `.gitignore`
+- `src/app/figure/[id]/page.tsx`、`src/app/u/[slug]/figure/[id]/page.tsx`
+- `package.json`、`package-lock.json`
+
+**檢查後確認沒問題的部分**
+- 權限：所有後台頁面與 Server Action 都檢查登入與資料擁有者；未綁定資料不可修改，認領僅限管理員。
+- 輸入驗證：伺服器端重新驗證所有欄位、列舉、長度；媒體網址只允許 https；ID 檢查 uuid；Drive 資料夾 ID 嚴格比對。
+- XSS：React 自動跳脫；JSON-LD 以 `safeJsonLd()` 輸出；內嵌 script 只使用固定字串。
+- SQL：全部經 drizzle 參數化。
+- 安全標頭：CSP、X-Frame-Options、nosniff、Referrer-Policy、Permissions-Policy、HSTS，並關閉 X-Powered-By。
+- 密鑰：Google API Key 只在伺服器使用；git 歷史中沒有提交過 .env 等密鑰檔；`npm audit` 0 個弱點。
+
+**修正**
+- 登入只接受 Google 已驗證的 email（`email_verified`）：管理員權限以 email 判斷。
+- 新使用者的賣場網址改用 10 碼隨機字串：原本用 email 前綴，Gmail 使用者等於公開 email。既有使用者不變，避免已分享的連結失效。
+- 公開頁的 `getUserBySlug()`、`getUserById()` 只查 id、name、slug、avatarUrl，不帶出 email、googleId。
+- 每人模型、預購各限 3000 筆（開放任何 Google 帳號登入，避免大量寫入）；公開的 `loadSoldFigures` offset 上限 10000。
+- `.gitignore` 排除所有 `.env*`（保留 `.env.example`）。
+- 移除未使用的 `jose` 套件。
+- 順帶修正：詳情頁分享預覽圖（og:image）網址重複加上網域。
+- 驗證：以 PGlite 執行實際的 auth／actions 程式，測試未驗證 email 被拒、隨機 slug 與碰撞重試、公開查詢欄位、數量上限（第 3001 筆被擋、其他帳號不受影響）、offset 上限，全部通過。
+
+**Vercel 設定（需在 Vercel 後台處理，未自動變更）**
+- 已停用的綠界付款金鑰（`ECPAY_*`、`NEXT_PUBLIC_ECPAY_ENV`、`NEXT_PUBLIC_ENABLE_CREDIT_CARD`）與未使用的 `JWT_SECRET` 仍在環境變數中，建議刪除。
+- 環境變數是 `ADMIN_EMAIL`，程式讀的是 `ADMIN_EMAILS`，認領功能目前對所有人關閉。
+- 密鑰類環境變數建議改為 Sensitive（建立後不可讀取）。
+- 預覽部署（preview）與正式環境共用同一個資料庫。
+- 防火牆為預設設定，沒有速率限制規則。
+
 ### feat(ui): 公開頁提示框改成自訂樣式
 
 **變更檔案**
