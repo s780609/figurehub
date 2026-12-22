@@ -25,7 +25,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${figure.name} - FigureHub`;
   const description = figure.description ?? `NT$${figure.price} / ${figure.condition}`;
   const firstImage = figure.media.find((m) => m.type === "image");
-  const ogImage = firstImage ? `${SITE_URL}${firstImage.url}` : undefined;
+  // 照片網址多為完整的 https 網址（Google Drive），站內相對路徑才補上網域
+  const ogImage = firstImage
+    ? firstImage.url.startsWith("/") ? `${SITE_URL}${firstImage.url}` : firstImage.url
+    : undefined;
   // 與賣場詳情頁內容重複，canonical 指回賣場網址
   const canonical = `${SITE_URL}/u/${seller.slug}/figure/${id}`;
 
