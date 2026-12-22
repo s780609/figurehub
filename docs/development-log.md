@@ -2,6 +2,29 @@
 
 ## 2026-12-19
 
+### feat(admin): 預購模型新增備註欄位
+
+**變更檔案**
+- `src/lib/schema.ts`
+- `src/lib/migrations.ts`
+- `src/data/preorders.ts`
+- `src/lib/validation.ts`
+- `src/lib/actions.ts`
+- `scripts/export-csv.ts`
+- `src/components/PreorderForm.tsx`
+- `src/components/PreorderNote.tsx`（新增）
+- `src/components/AdminPreorderList.tsx`
+- `src/components/PreorderTimeline.tsx`
+
+**資料庫**
+- `preorder_figures` 新增可為空的 `note text` 欄位，既有資料為空值。
+- 由程式自動套用：第一次讀寫預購資料前執行 `ALTER TABLE preorder_figures ADD COLUMN IF NOT EXISTS note text`（`ensurePreorderNoteColumn()`），避免新程式部署早於資料庫變更而查詢失敗；冪等，每個伺服器執行個體只執行一次，失敗會在下次重試。`npm run export:csv` 也會先補欄位。
+- 已用 PGlite（PostgreSQL）驗證：補欄位前查詢失敗、補欄位重複執行不出錯、舊資料為 null、新增／清空備註正常。
+
+**內容**
+- 預購表單新增「備註」欄位（可不填、可換行、上限 1000 字），跟著內容自動長高；位置在預購店家／平台下方。
+- 預購列表「卡片模式」與「進度」時間軸明細，有填備註時顯示（保留換行、長字串可換行）；表格模式不顯示。
+
 ### fix(admin): 模型表單說明欄位跟著內容長高
 
 **變更檔案**
