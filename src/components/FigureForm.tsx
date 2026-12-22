@@ -366,6 +366,7 @@ export default function FigureForm({ action, figure, initial }: Props) {
           id="description"
           name="description"
           rows={3}
+          maxLength={5000}
           defaultValue={figure?.description}
           onInput={resizeDescription}
           className="block w-full resize-none overflow-hidden wrap-anywhere rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2 text-base outline-none focus:border-[var(--accent)]"
