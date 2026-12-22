@@ -2,6 +2,22 @@
 
 ## 2026-12-19
 
+### refactor(ui): 整理共用樣式與元件（畫面不變）
+
+**變更檔案**
+- `src/lib/badgeColors.ts`（新增）
+- `src/lib/tableStyles.ts`（新增）
+- `src/components/AutoGrowTextarea.tsx`（新增）
+- `src/components/NoteText.tsx`（由 `PreorderNote.tsx` 改名）
+- `src/components/FigureCard.tsx`、`FigureDetail.tsx`、`HomeFigureList.tsx`、`SellerFigureTable.tsx`、`ArticleGenerator.tsx`、`AdminFigureList.tsx`、`AdminPreorderList.tsx`、`StickyNameCell.tsx`、`CardDescription.tsx`、`PreorderTimeline.tsx`、`NameInput.tsx`、`FigureForm.tsx`、`PreorderForm.tsx`
+
+**內容**
+- 標籤顏色：狀況、盒況、銷售方式、售出狀態的配色集中到 `badgeColors.ts`（`conditionColor()`、`BOX_COLORS`、`saleMethodColor()`、`soldStatusColor()`），原本散在 7 個檔案、盒況配色表有 3 份。
+- 表格樣式：首頁與賣家頁重複的固定名稱欄樣式抽成 `PUBLIC_NAME_COL`；後台的 `NAME_COL_WIDTH`、`STICKY_COL_SHADOW` 也移到 `tableStyles.ts`。放在非 `"use client"` 檔案，伺服器元件（`SellerFigureTable`）也能匯入。
+- 自動長高輸入框：原本有 `NameInput`、表單內直接用 hook、產生文章頁自訂元件三種寫法，統一改用 `AutoGrowTextarea`（受控、非受控皆可，自動長高所需的 class 由元件提供，外觀由 `className` 決定）。
+- `PreorderNote` 改名為 `NoteText`：此元件也用來顯示模型說明。
+- 驗證：以修改前後兩個版本，用同樣資料畫出首頁、賣家頁、後台模型／預購（表格與卡片）、詳情頁、時間軸、兩個表單、產生文章頁，在 375／1280 寬度逐像素比對截圖（含展開說明、在輸入框打字後），全部相同。
+
 ### fix(ui): 各頁面顯示一致性小修正
 
 **變更檔案**
