@@ -253,7 +253,7 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
               {figures.map((fig) => (
                 <label
                   key={fig.id}
-                  className={`flex items-center gap-3 rounded-lg border px-3 py-2 cursor-pointer transition-colors ${
+                  className={`flex items-start gap-3 rounded-lg border px-3 py-2 cursor-pointer transition-colors ${
                     selected.has(fig.id)
                       ? "border-[var(--accent)]/50 bg-[var(--accent)]/5"
                       : "border-[var(--card-border)] hover:border-[var(--accent)]/30"
@@ -263,22 +263,25 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
                     type="checkbox"
                     checked={selected.has(fig.id)}
                     onChange={() => toggle(fig.id)}
-                    className="accent-[var(--accent)]"
+                    className="mt-[3px] shrink-0 accent-[var(--accent)]"
                   />
-                  <span className="flex-1 text-sm truncate">{fig.name}</span>
-                  <span className="text-xs text-[var(--foreground)]/50">
-                    NT${fig.price.toLocaleString()}
-                  </span>
-                  <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
-                    fig.condition === "全新未拆" ? "bg-[var(--tag-new)]" : "bg-[var(--tag-opened)]"
-                  }`}>
-                    {fig.condition}
-                  </span>
-                  <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
-                    fig.saleMethod === "競標" ? "bg-orange-500" : "bg-indigo-600"
-                  }`}>
-                    {fig.saleMethod}
-                  </span>
+                  {/* 名稱完整換行顯示；手機上價格與標籤換到名稱下一行 */}
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="min-w-0 basis-full text-sm leading-snug wrap-anywhere sm:basis-0 sm:flex-1">{fig.name}</span>
+                    <span className="whitespace-nowrap text-xs text-[var(--foreground)]/50">
+                      NT${fig.price.toLocaleString()}
+                    </span>
+                    <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium text-white ${
+                      fig.condition === "全新未拆" ? "bg-[var(--tag-new)]" : "bg-[var(--tag-opened)]"
+                    }`}>
+                      {fig.condition}
+                    </span>
+                    <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium text-white ${
+                      fig.saleMethod === "競標" ? "bg-orange-500" : "bg-indigo-600"
+                    }`}>
+                      {fig.saleMethod}
+                    </span>
+                  </div>
                 </label>
               ))}
             </div>
