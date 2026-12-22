@@ -2,6 +2,18 @@
 
 ## 2026-12-19
 
+### feat(admin): 模型表格名稱旁顯示說明圖示
+
+**變更檔案**
+- `src/components/AdminFigureList.tsx`
+- `src/components/StickyNameCell.tsx`
+- `src/components/PreorderNote.tsx`
+
+**內容**
+- 模型管理「表格模式」中，有填說明的模型在固定名稱欄的名稱旁顯示圖示（與預購備註相同）：滑鼠移入以 tooltip 顯示完整說明（保留換行），點擊（手機輕觸）於名稱下方展開。
+- 搭配「搜尋名稱或說明」，只有說明符合關鍵字時也能直接在列表看到內容。
+- `StickyNameCell` 新增 `noteLabel` 參數（預設「備註」），圖示的無障礙名稱依用途顯示「查看說明」或「查看備註」。
+
 ### feat(admin): 模型管理搜尋可比對說明內容
 
 **變更檔案**
