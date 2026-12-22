@@ -2,6 +2,19 @@
 
 ## 2026-12-19
 
+### fix(admin): 編輯頁模型名稱輸入框完整顯示長名稱
+
+**變更檔案**
+- `src/components/NameInput.tsx`（新增）
+- `src/components/FigureForm.tsx`
+- `src/components/PreorderForm.tsx`
+
+**內容**
+- 模型與預購模型的新增／編輯表單（含彈窗），名稱原本是單行 `<input>`，長名稱只看得到前段，需移動游標才能確認後半段。
+- 改為會自動長高的 `<textarea>`（`NameInput`）：長名稱自動換行完整顯示，視窗寬度改變時重新計算高度；短名稱高度與原本輸入框相同。
+- 名稱仍為單行資料：按 Enter 送出表單（與原本行為一致，中文輸入法選字時的 Enter 不會送出），貼上的換行會轉成空格。
+- 加上 `maxLength={200}`，與伺服器端名稱長度上限一致。
+
 ### fix(figure): 模型詳情頁長名稱撐破版面
 
 **變更檔案**
