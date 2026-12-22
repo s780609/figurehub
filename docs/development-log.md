@@ -2,6 +2,23 @@
 
 ## 2026-12-19
 
+### fix(ui): 改用 cookie 記住表格／卡片模式，完全不閃
+
+**變更檔案**
+- `src/components/ViewRoot.tsx`（新增）
+- `src/lib/useViewMode.ts`
+- `src/components/ViewToggle.tsx`
+- `src/app/globals.css`
+- `src/components/HomeFigureList.tsx`、`FigureList.tsx`、`SellerFigureTable.tsx`、`AdminFigureList.tsx`、`AdminPreorderList.tsx`
+
+**內容**
+- 問題：選擇存在 localStorage，伺服器與第一次畫面都讀不到，選過「與預設相反」模式的使用者打開頁面仍會先看到預設模式再切換。
+- 選擇改存 cookie（`home-view`、`seller-view`、`admin-view`、`admin-preorder-view`，值為 `table`／`card`，一年，`path=/`）；沒有 cookie 時沿用舊的 localStorage 設定，切換後改寫 cookie 並清掉 localStorage。
+- `ViewRoot`：列表外層，伺服器畫面帶一段內嵌 script，在列表畫出前讀 cookie 設定 `data-view`；`globals.css` 依 `data-view`（沒選過時依寬度）隱藏另一種模式（`data-view-pane`）並標示按鈕（`data-view-btn`）。瀏覽器接手後只保留一種模式的 DOM，script 不再輸出。
+- `useViewMode` 改用 `useSyncExternalStore`：伺服器與接手時為 `null`（交給 CSS），站內換頁直接在瀏覽器產生時立即是正確模式；沒選過時跟著視窗寬度變化。
+- 伺服器不讀 cookie：首頁、賣家頁有 `revalidate = 60` 快取，讀 cookie 會讓每次訪問都重新產生頁面並查資料庫。
+- 驗證：首頁、賣家頁、後台模型／預購，在 375／1280 寬度，分別測沒選過、cookie 為相反模式、只有舊 localStorage 三種情況：擋掉 JS 接手時（只有伺服器畫面＋內嵌 script）、接手後、站內換頁都是正確模式；切換會寫入 cookie、重整後維持；React 開發版無 hydration 或 script 警告。
+
 ### refactor(ui): 整理共用樣式與元件（畫面不變）
 
 **變更檔案**
