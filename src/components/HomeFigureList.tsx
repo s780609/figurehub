@@ -7,6 +7,8 @@ import { loadSoldFigures } from "@/lib/actions";
 import SkeletonImage from "./SkeletonImage";
 import Spinner from "./Spinner";
 import CardDescription from "./CardDescription";
+import ViewToggle from "./ViewToggle";
+import { useViewMode, viewClass } from "@/lib/useViewMode";
 
 const BOX_COLORS: Record<string, string> = {
   佳: "bg-emerald-600",
@@ -21,7 +23,9 @@ interface Props {
 }
 
 export default function HomeFigureList({ initialItems, initialHasMore }: Props) {
-  const [view, setView] = useState<"table" | "card">("table");
+  const [view, changeView] = useViewMode("home-view");
+  const tableCls = viewClass(view, "table");
+  const cardCls = viewClass(view, "card");
   const [items, setItems] = useState(initialItems);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [sort, setSort] = useState<SoldSort>("latest");
@@ -29,20 +33,6 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
   const sentinelRef = useRef<HTMLDivElement>(null);
   // 每次送出請求遞增，用來丟棄過期（排序已切換）的回應
   const requestIdRef = useRef(0);
-
-  useEffect(() => {
-    const saved = localStorage.getItem("home-view");
-    if (saved === "card" || saved === "table") {
-      setView(saved);
-    } else {
-      setView(window.innerWidth < 640 ? "card" : "table");
-    }
-  }, []);
-
-  const changeView = (v: "table" | "card") => {
-    setView(v);
-    localStorage.setItem("home-view", v);
-  };
 
   const loadMore = useCallback(async () => {
     const requestId = ++requestIdRef.current;
@@ -106,27 +96,12 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
     <>
       {/* 切換按鈕 */}
       <div className="mb-4 flex justify-end">
-        <div className="flex overflow-hidden rounded-lg border border-[var(--card-border)]">
-          {(["table", "card"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => changeView(v)}
-              className={`px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
-                view === v
-                  ? "bg-[var(--accent)] text-white"
-                  : "hover:bg-[var(--accent)]/10"
-              }`}
-            >
-              {v === "table" ? "表格" : "卡片"}
-            </button>
-          ))}
-        </div>
+        <ViewToggle view={view} onChange={changeView} />
       </div>
 
       {/* 表格模式 */}
-      {view === "table" && (
-        <div className="overflow-x-auto rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)]">
+      {tableCls !== null && (
+        <div className={`overflow-x-auto rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] ${tableCls}`}>
           <table className="w-full text-left text-base">
             <thead className="border-b border-[var(--card-border)] text-sm text-[var(--foreground)]/60">
               <tr>
@@ -193,8 +168,8 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
       )}
 
       {/* 卡片模式 */}
-      {view === "card" && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:gap-6">
+      {cardCls !== null && (
+        <div className={`grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:gap-6 ${cardCls}`}>
           {items.map((fig) => (
             <Link
               key={fig.id}

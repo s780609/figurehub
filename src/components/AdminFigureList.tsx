@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useEffect, useMemo, useTransition } from "react";
+import { useState, useMemo, useTransition } from "react";
 import Link from "next/link";
 import type { Figure } from "@/data/figures";
 import Spinner from "./Spinner";
 import StickyNameCell, { NAME_COL_WIDTH, STICKY_COL_SHADOW } from "./StickyNameCell";
 import PreorderNote from "./PreorderNote";
+import ViewToggle from "./ViewToggle";
+import { useViewMode, viewClass } from "@/lib/useViewMode";
 
 type SortKey =
   | "name"
@@ -36,8 +38,9 @@ export default function AdminFigureList({
   cycleSaleMethodAction,
   cycleSoldStatusAction,
 }: Props) {
-  const [view, setView] = useState<"table" | "card">("table");
-  const [mounted, setMounted] = useState(false);
+  const [view, changeView] = useViewMode("admin-view");
+  const tableCls = viewClass(view, "table");
+  const cardCls = viewClass(view, "card");
   const [sortKey, setSortKey] = useState<SortKey | null>(null);
   const [sortDir, setSortDir] = useState<SortDir>("asc");
   const [filterTab, setFilterTab] = useState<FilterTab>("all");
@@ -91,18 +94,6 @@ export default function AdminFigureList({
     return <span className="ml-1 text-[var(--accent)]">{sortDir === "asc" ? "↑" : "↓"}</span>;
   };
 
-  useEffect(() => {
-    const saved = localStorage.getItem("admin-view");
-    if (saved === "card" || saved === "table") setView(saved);
-    else setView(window.innerWidth < 640 ? "card" : "table");
-    setMounted(true);
-  }, []);
-
-  const changeView = (v: "table" | "card") => {
-    setView(v);
-    localStorage.setItem("admin-view", v);
-  };
-
   const unsoldCount = figures.filter((f) => f.soldStatus === "未售出").length;
   const preparingCount = figures.filter((f) => f.soldStatus === "準備中").length;
   const soldCount = figures.filter((f) => f.soldStatus === "已售出").length;
@@ -151,32 +142,7 @@ export default function AdminFigureList({
             ))}
           </div>
         </div>
-        <div className="flex w-full sm:w-auto rounded-lg border border-[var(--card-border)] overflow-hidden">
-          <button
-            type="button"
-            onClick={() => changeView("table")}
-            className={`flex flex-1 sm:flex-none items-center justify-center gap-1.5 px-3 py-1.5 text-sm font-medium transition-colors ${
-              view === "table" ? "bg-[var(--accent)] text-white" : "hover:bg-[var(--foreground)]/5"
-            }`}
-          >
-            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3.75 6h16.5M3.75 12h16.5m-16.5 6h16.5" />
-            </svg>
-            表格
-          </button>
-          <button
-            type="button"
-            onClick={() => changeView("card")}
-            className={`flex flex-1 sm:flex-none items-center justify-center gap-1.5 px-3 py-1.5 text-sm font-medium transition-colors ${
-              view === "card" ? "bg-[var(--accent)] text-white" : "hover:bg-[var(--foreground)]/5"
-            }`}
-          >
-            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zm9.75 0A2.25 2.25 0 0115.75 3.75H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zm-9.75 9.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zm9.75 0a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25a2.25 2.25 0 01-2.25-2.25v-2.25z" />
-            </svg>
-            卡片
-          </button>
-        </div>
+        <ViewToggle view={view} onChange={changeView} className="w-full sm:w-auto" />
       </div>
 
       {sortedFigures.length === 0 && (
@@ -186,8 +152,8 @@ export default function AdminFigureList({
       )}
 
       {/* 表格模式 */}
-      {view === "table" && sortedFigures.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-[var(--card-border)]">
+      {tableCls !== null && sortedFigures.length > 0 && (
+        <div className={`overflow-x-auto rounded-lg border border-[var(--card-border)] ${tableCls}`}>
           <table className="min-w-[800px] w-full text-left text-sm">
             <thead className="border-b border-[var(--card-border)] bg-[var(--card-bg)]">
               <tr>
@@ -267,8 +233,8 @@ export default function AdminFigureList({
       )}
 
       {/* 卡片模式 */}
-      {view === "card" && sortedFigures.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-2">
+      {cardCls !== null && sortedFigures.length > 0 && (
+        <div className={`grid gap-3 sm:grid-cols-2 ${cardCls}`}>
           {sortedFigures.map((fig) => (
             <div key={fig.id} className="flex flex-col rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] overflow-hidden">
               <div className="flex flex-1">

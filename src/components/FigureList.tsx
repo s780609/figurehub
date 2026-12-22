@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation";
 import type { Figure, SoldStatus, SaleMethod } from "@/data/figures";
 import FigureCard from "./FigureCard";
 import SellerFigureTable from "./SellerFigureTable";
+import ViewToggle from "./ViewToggle";
+import { useViewMode, viewClass } from "@/lib/useViewMode";
 
 type SoldFilter = SoldStatus | "all";
 type SaleFilter = SaleMethod | "all";
@@ -24,17 +26,10 @@ export default function FigureList({ figures, basePath = "" }: { figures: Figure
     return "all";
   });
 
-  // 表格／卡片模式：記住使用者上次的選擇；沒有選過時，桌面預設表格、手機預設卡片（與首頁一致）
-  const [view, setView] = useState<"table" | "card">("card");
-  useEffect(() => {
-    const saved = localStorage.getItem("seller-view");
-    if (saved === "table" || saved === "card") setView(saved);
-    else setView(window.innerWidth < 640 ? "card" : "table");
-  }, []);
-  const changeView = (v: "table" | "card") => {
-    setView(v);
-    localStorage.setItem("seller-view", v);
-  };
+  // 表格／卡片模式：記住上次的選擇；沒選過時桌面表格、手機卡片
+  const [view, changeView] = useViewMode("seller-view");
+  const tableCls = viewClass(view, "table");
+  const cardCls = viewClass(view, "card");
 
   // 同步 URL query string
   useEffect(() => {
@@ -85,22 +80,7 @@ export default function FigureList({ figures, basePath = "" }: { figures: Figure
 
       {/* 切換按鈕 */}
       <div className="mb-4 flex justify-end">
-        <div className="flex overflow-hidden rounded-lg border border-[var(--card-border)]">
-          {(["table", "card"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => changeView(v)}
-              className={`px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
-                view === v
-                  ? "bg-[var(--accent)] text-white"
-                  : "hover:bg-[var(--accent)]/10"
-              }`}
-            >
-              {v === "table" ? "表格" : "卡片"}
-            </button>
-          ))}
-        </div>
+        <ViewToggle view={view} onChange={changeView} />
       </div>
 
       {/* 模型列表 */}
@@ -108,14 +88,17 @@ export default function FigureList({ figures, basePath = "" }: { figures: Figure
         <p className="text-center text-[var(--foreground)]/40">
           目前沒有符合條件的模型
         </p>
-      ) : view === "table" ? (
-        <SellerFigureTable figures={filtered} basePath={basePath} />
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:gap-6">
-          {filtered.map((fig) => (
-            <FigureCard key={fig.id} figure={fig} basePath={basePath} />
-          ))}
-        </div>
+        <>
+          {tableCls !== null && <SellerFigureTable figures={filtered} basePath={basePath} className={tableCls} />}
+          {cardCls !== null && (
+            <div className={`grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:gap-6 ${cardCls}`}>
+              {filtered.map((fig) => (
+                <FigureCard key={fig.id} figure={fig} basePath={basePath} />
+              ))}
+            </div>
+          )}
+        </>
       )}
     </>
   );

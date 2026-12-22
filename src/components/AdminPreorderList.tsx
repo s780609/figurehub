@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import type { PreorderFigure } from "@/data/preorders";
@@ -8,6 +8,8 @@ import type { PreorderStatus } from "@/lib/preorderStatus";
 import Spinner from "./Spinner";
 import PreorderNote from "./PreorderNote";
 import StickyNameCell, { NAME_COL_WIDTH, STICKY_COL_SHADOW } from "./StickyNameCell";
+import ViewToggle from "./ViewToggle";
+import { useViewMode, viewClass } from "@/lib/useViewMode";
 
 type SortKey = "name" | "releaseDate" | "price" | "store" | "platform" | "status";
 type SortDir = "asc" | "desc";
@@ -33,10 +35,11 @@ interface Props {
 }
 
 export default function AdminPreorderList({ preorders, deleteAction, toggleArrivedAction }: Props) {
-  const [view, setView] = useState<"table" | "card">("table");
+  const [view, changeView] = useViewMode("admin-preorder-view");
+  const tableCls = viewClass(view, "table");
+  const cardCls = viewClass(view, "card");
   const [showChart, setShowChart] = useState(false);
   const [showTimeline, setShowTimeline] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const [sortKey, setSortKey] = useState<SortKey | null>("status");
   const [sortDir, setSortDir] = useState<SortDir>("asc");
   const [filterTab, setFilterTab] = useState<FilterTab>("all");
@@ -97,18 +100,6 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
   const sortIndicator = (key: SortKey) => {
     if (sortKey !== key) return <span className="ml-1 text-[var(--foreground)]/30">↕</span>;
     return <span className="ml-1 text-[var(--accent)]">{sortDir === "asc" ? "↑" : "↓"}</span>;
-  };
-
-  useEffect(() => {
-    const saved = localStorage.getItem("admin-preorder-view");
-    if (saved === "card" || saved === "table") setView(saved);
-    else setView(window.innerWidth < 640 ? "card" : "table");
-    setMounted(true);
-  }, []);
-
-  const changeView = (v: "table" | "card") => {
-    setView(v);
-    localStorage.setItem("admin-preorder-view", v);
   };
 
   if (preorders.length === 0) {
@@ -220,32 +211,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
             </svg>
             進度
           </button>
-          <div className="ml-auto flex shrink-0 rounded-lg border border-[var(--card-border)] overflow-hidden">
-            <button
-              type="button"
-              onClick={() => changeView("table")}
-              className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-sm font-medium transition-colors ${
-                view === "table" ? "bg-[var(--accent)] text-white" : "hover:bg-[var(--foreground)]/5"
-              }`}
-            >
-              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3.75 6h16.5M3.75 12h16.5m-16.5 6h16.5" />
-              </svg>
-              表格
-            </button>
-            <button
-              type="button"
-              onClick={() => changeView("card")}
-              className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-sm font-medium transition-colors ${
-                view === "card" ? "bg-[var(--accent)] text-white" : "hover:bg-[var(--foreground)]/5"
-              }`}
-            >
-              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zm9.75 0A2.25 2.25 0 0115.75 3.75H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zm-9.75 9.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zm9.75 0a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25a2.25 2.25 0 01-2.25-2.25v-2.25z" />
-              </svg>
-              卡片
-            </button>
-          </div>
+          <ViewToggle view={view} onChange={changeView} className="ml-auto shrink-0" />
         </div>
       </div>
 
@@ -270,8 +236,8 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
       )}
 
       {/* 表格模式 */}
-      {view === "table" && sortedPreorders.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-[var(--card-border)]">
+      {tableCls !== null && sortedPreorders.length > 0 && (
+        <div className={`overflow-x-auto rounded-lg border border-[var(--card-border)] ${tableCls}`}>
           <table className="min-w-[700px] w-full text-left text-sm">
             <thead className="border-b border-[var(--card-border)] bg-[var(--card-bg)]">
               <tr>
@@ -342,8 +308,8 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
       )}
 
       {/* 卡片模式 */}
-      {view === "card" && sortedPreorders.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-2">
+      {cardCls !== null && sortedPreorders.length > 0 && (
+        <div className={`grid gap-3 sm:grid-cols-2 ${cardCls}`}>
           {sortedPreorders.map((p) => (
             <div key={p.id} className="flex flex-col rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] overflow-hidden">
               <div className="min-w-0 flex-1 p-4">
