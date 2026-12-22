@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useAutoGrow } from "@/lib/useAutoGrow";
 
 interface Props {
   defaultValue?: string;
@@ -11,21 +11,7 @@ interface Props {
  * 名稱仍視為單行資料：Enter 送出表單（與原本 input 行為一致），貼上的換行會轉成空格。
  */
 export default function NameInput({ defaultValue }: Props) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-
-  const resize = () => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
-  };
-
-  useLayoutEffect(() => {
-    resize();
-    // 視窗寬度改變時換行數會變，需要重新計算高度
-    window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
-  }, []);
+  const { ref, resize } = useAutoGrow();
 
   return (
     <textarea
