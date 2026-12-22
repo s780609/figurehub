@@ -2,6 +2,17 @@
 
 ## 2026-12-19
 
+### fix(admin): 長英文名稱撐破卡片與名稱欄
+
+**變更檔案**
+- `src/components/AdminFigureList.tsx`
+- `src/components/AdminPreorderList.tsx`
+- `src/components/StickyNameCell.tsx`
+
+**內容**
+- 卡片模式名稱遇到無空白的長英文字串（例如型號）時，會把狀態徽章與圖片擠出卡片；名稱改用 `wrap-anywhere`（`overflow-wrap: anywhere`），文字區塊補上 `min-w-0`。
+- 表格固定名稱欄同樣改用 `wrap-anywhere`，避免長字串撐寬固定欄。
+
 ### feat(admin): 模型管理與預購模型表格固定名稱欄並可查看完整名稱
 
 **變更檔案**
