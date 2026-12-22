@@ -15,6 +15,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     async signIn({ profile }) {
       if (!profile?.sub || !profile?.email) return false;
+      // 只接受 Google 已驗證的 email：管理員權限（ADMIN_EMAILS）以 email 判斷
+      if (profile.email_verified !== true) return false;
 
       // 查找或建立使用者
       const existing = await db
@@ -24,13 +26,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         .limit(1);
 
       if (existing.length === 0) {
-        // 用 email 前綴當預設 slug，若重複則加上隨機後綴
-        const baseSlug = profile.email.split("@")[0].replace(/[^a-zA-Z0-9-_]/g, "");
-        let slug = baseSlug;
-        const slugCheck = await db.select().from(users).where(eq(users.slug, slug)).limit(1);
-        if (slugCheck.length > 0) {
-          slug = `${baseSlug}-${Date.now().toString(36)}`;
-        }
+        // 賣場網址 /u/<slug> 是公開的，不可用 email 前綴（Gmail 使用者等於公開 email），改用隨機字串
+        const slug = await generateUniqueSlug();
 
         await db.insert(users).values({
           googleId: profile.sub,
@@ -91,6 +88,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     strategy: "jwt",
   },
 });
+
+/** 產生未被使用的隨機 slug（10 碼英數；碰撞機率極低，仍檢查並重試） */
+async function generateUniqueSlug(): Promise<string> {
+  for (let i = 0; i < 5; i++) {
+    const slug = crypto.randomUUID().replace(/-/g, "").slice(0, 10);
+    const [taken] = await db.select({ id: users.id }).from(users).where(eq(users.slug, slug)).limit(1);
+    if (!taken) return slug;
+  }
+  throw new Error("無法產生賣場網址，請重試");
+}
 
 /** 取得目前登入使用者的 DB user ID，未登入回傳 null */
 export async function getCurrentUserId(): Promise<string | null> {
