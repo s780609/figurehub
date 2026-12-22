@@ -7,6 +7,7 @@ import { loadSoldFigures } from "@/lib/actions";
 import SkeletonImage from "./SkeletonImage";
 import Spinner from "./Spinner";
 import CardDescription from "./CardDescription";
+import ClampText from "./ClampText";
 import { PUBLIC_NAME_COL } from "@/lib/tableStyles";
 import ViewToggle from "./ViewToggle";
 import ViewRoot from "./ViewRoot";
@@ -193,9 +194,7 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
 
               {/* 資訊 */}
               <div className="p-4">
-                <h2 title={fig.name} className="line-clamp-2 wrap-anywhere text-base font-semibold leading-snug">
-                  {fig.name}
-                </h2>
+                <ClampText as="h2" text={fig.name} className="line-clamp-2 wrap-anywhere text-base font-semibold leading-snug" />
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   <span
                     className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${

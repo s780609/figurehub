@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Figure } from "@/data/figures";
 import SkeletonImage from "./SkeletonImage";
 import CardDescription from "./CardDescription";
+import ClampText from "./ClampText";
 import { conditionColor, BOX_COLORS, saleMethodColor, soldStatusColor } from "@/lib/badgeColors";
 
 export default function FigureCard({ figure, basePath = "" }: { figure: Figure; basePath?: string }) {
@@ -27,9 +28,7 @@ export default function FigureCard({ figure, basePath = "" }: { figure: Figure; 
 
       {/* 資訊 */}
       <div className="p-4">
-        <h2 title={figure.name} className="line-clamp-2 wrap-anywhere text-base font-semibold leading-snug">
-          {figure.name}
-        </h2>
+        <ClampText as="h2" text={figure.name} className="line-clamp-2 wrap-anywhere text-base font-semibold leading-snug" />
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           <span
             className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
