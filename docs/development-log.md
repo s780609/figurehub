@@ -2,6 +2,18 @@
 
 ## 2026-12-19
 
+### fix(ui): 各頁面顯示一致性小修正
+
+**變更檔案**
+- `src/components/HomeFigureList.tsx`
+- `src/components/AdminPreorderList.tsx`
+- `src/components/FigureForm.tsx`
+
+**內容**
+- 首頁表格「狀況」欄由純文字改為彩色標籤，與賣家頁表格、卡片一致。
+- 後台預購卡片的備註改為可收合（先顯示三行、可點「顯示全部」），與模型卡片的說明一致。
+- 模型「說明」輸入框加上 `maxLength={5000}`，與伺服器驗證上限一致（名稱 200、備註 1000 原本就有）。
+
 ### fix(ui): 修正表格／卡片切換閃爍並共用切換邏輯
 
 **變更檔案**
