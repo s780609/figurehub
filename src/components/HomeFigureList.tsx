@@ -129,7 +129,8 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
           <table className="w-full text-left text-base">
             <thead className="border-b border-[var(--card-border)] text-sm text-[var(--foreground)]/60">
               <tr>
-                <th className="px-4 py-3 font-medium">模型名稱</th>
+                {/* 名稱欄固定在左側：手機水平捲動時仍看得到名稱 */}
+                <th className="sticky left-0 z-10 w-[160px] min-w-[160px] max-w-[160px] sm:w-auto sm:min-w-[240px] sm:max-w-none bg-[var(--card-bg)] px-4 py-3 font-medium shadow-[inset_-1px_0_0_var(--card-border)]">模型名稱</th>
                 <th className="whitespace-nowrap px-4 py-3 font-medium">狀況</th>
                 <th className="whitespace-nowrap px-4 py-3 font-medium">銷售方式</th>
                 <th className="whitespace-nowrap px-4 py-3 text-right font-medium">
@@ -151,10 +152,10 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
                   key={fig.id}
                   className="border-b border-[var(--card-border)] last:border-b-0"
                 >
-                  <td className="min-w-[200px] px-4 py-3">
+                  <td className="sticky left-0 z-10 w-[160px] min-w-[160px] max-w-[160px] sm:w-auto sm:min-w-[240px] sm:max-w-none bg-[var(--card-bg)] px-4 py-3 shadow-[inset_-1px_0_0_var(--card-border)]">
                     <Link
                       href={`/figure/${fig.id}`}
-                      className="font-medium hover:text-[var(--accent)] hover:underline"
+                      className="wrap-anywhere font-medium hover:text-[var(--accent)] hover:underline"
                     >
                       {fig.name}
                     </Link>
@@ -212,7 +213,7 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
 
               {/* 資訊 */}
               <div className="p-4">
-                <h2 className="line-clamp-2 text-base font-semibold leading-snug">
+                <h2 title={fig.name} className="line-clamp-2 wrap-anywhere text-base font-semibold leading-snug">
                   {fig.name}
                 </h2>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
