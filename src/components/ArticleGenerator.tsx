@@ -297,21 +297,11 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
             <>
               <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4">
                 <label className="mb-2 block text-sm font-semibold">說明</label>
-                <textarea
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  rows={3}
-                  className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none transition-colors"
-                />
+                <AutoGrowTextarea value={description} onChange={setDescription} />
               </div>
               <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4">
                 <label className="mb-2 block text-sm font-semibold">備註</label>
-                <textarea
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  rows={3}
-                  className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none transition-colors"
-                />
+                <AutoGrowTextarea value={note} onChange={setNote} />
               </div>
             </>
           ) : (
@@ -327,21 +317,11 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
               </div>
               <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4">
                 <label className="mb-2 block text-sm font-semibold">說明</label>
-                <textarea
-                  value={bidDescription}
-                  onChange={(e) => setBidDescription(e.target.value)}
-                  rows={3}
-                  className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none transition-colors"
-                />
+                <AutoGrowTextarea value={bidDescription} onChange={setBidDescription} />
               </div>
               <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4">
                 <label className="mb-2 block text-sm font-semibold">備註</label>
-                <textarea
-                  value={bidNote}
-                  onChange={(e) => setBidNote(e.target.value)}
-                  rows={3}
-                  className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none transition-colors"
-                />
+                <AutoGrowTextarea value={bidNote} onChange={setBidNote} />
               </div>
             </>
           )}
@@ -393,5 +373,19 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
         )}
       </div>
     </div>
+  );
+}
+
+/** 跟著內容自動長高的 textarea（最少 3 行），內容不需在框內捲動即可看完 */
+function AutoGrowTextarea({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const { ref } = useAutoGrow(value);
+  return (
+    <textarea
+      ref={ref}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      rows={3}
+      className="block w-full resize-none overflow-hidden wrap-anywhere rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none transition-colors"
+    />
   );
 }
