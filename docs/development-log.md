@@ -2,6 +2,18 @@
 
 ## 2026-12-19
 
+### feat(seller): 賣家頁卡片顯示模型說明
+
+**變更檔案**
+- `src/components/CardDescription.tsx`（新增）
+- `src/components/FigureCard.tsx`
+- `src/components/HomeFigureList.tsx`
+
+**內容**
+- 賣家頁（`/u/[slug]`）卡片在標籤下方顯示說明，與首頁卡片相同：有填才顯示、最多兩行、保留換行、長字串可換行，滑鼠移入可看內容；卡片整張是連結，完整說明在詳情頁。
+- 賣家頁資料（`getFiguresBySlug()`）原本就包含說明，不需改查詢。
+- 將首頁卡片的說明區塊抽成共用元件 `CardDescription`，首頁與賣家頁共用，首頁顯示不變。
+
 ### fix(figure): 詳情頁說明保留換行
 
 **變更檔案**
