@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Figure } from "@/data/figures";
 import { useAutoGrow } from "@/lib/useAutoGrow";
+import { conditionColor, saleMethodColor } from "@/lib/badgeColors";
 
 type ArticleType = "sell" | "bid";
 
@@ -275,12 +276,12 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
                       NT${fig.price.toLocaleString()}
                     </span>
                     <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium text-white ${
-                      fig.condition === "全新未拆" ? "bg-[var(--tag-new)]" : "bg-[var(--tag-opened)]"
+                      conditionColor(fig.condition)
                     }`}>
                       {fig.condition}
                     </span>
                     <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium text-white ${
-                      fig.saleMethod === "競標" ? "bg-orange-500" : "bg-indigo-600"
+                      saleMethodColor(fig.saleMethod)
                     }`}>
                       {fig.saleMethod}
                     </span>

@@ -8,6 +8,7 @@ import StickyNameCell, { NAME_COL_WIDTH, STICKY_COL_SHADOW } from "./StickyNameC
 import PreorderNote from "./PreorderNote";
 import ViewToggle from "./ViewToggle";
 import { useViewMode, viewClass } from "@/lib/useViewMode";
+import { conditionColor, saleMethodColor } from "@/lib/badgeColors";
 
 type SortKey =
   | "name"
@@ -286,7 +287,7 @@ export default function AdminFigureList({
 function ConditionBadge({ condition }: { condition: string }) {
   return (
     <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
-      condition === "全新未拆" ? "bg-[var(--tag-new)]" : "bg-[var(--tag-opened)]"
+      conditionColor(condition)
     }`}>
       {condition}
     </span>
@@ -302,7 +303,7 @@ function SaleMethodBadge({ figId, saleMethod, cycleAction }: { figId: string; sa
       disabled={pending}
       title="點擊切換銷售方式"
       className={`inline-block cursor-pointer rounded-full px-2 py-0.5 text-xs font-medium text-white transition-opacity hover:opacity-80 disabled:cursor-wait disabled:opacity-50 ${
-        saleMethod === "競標" ? "bg-orange-500" : "bg-indigo-600"
+        saleMethodColor(saleMethod)
       }`}
     >
       {saleMethod}

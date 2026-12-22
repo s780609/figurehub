@@ -9,13 +9,7 @@ import Spinner from "./Spinner";
 import CardDescription from "./CardDescription";
 import ViewToggle from "./ViewToggle";
 import { useViewMode, viewClass } from "@/lib/useViewMode";
-
-const BOX_COLORS: Record<string, string> = {
-  佳: "bg-emerald-600",
-  普通: "bg-yellow-600",
-  差: "bg-red-500",
-  無盒: "bg-neutral-500",
-};
+import { conditionColor, BOX_COLORS, saleMethodColor } from "@/lib/badgeColors";
 
 interface Props {
   initialItems: SoldFigure[];
@@ -141,7 +135,7 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
                   <td className="whitespace-nowrap px-4 py-3">
                     <span
                       className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
-                        fig.condition === "全新未拆" ? "bg-[var(--tag-new)]" : "bg-[var(--tag-opened)]"
+                        conditionColor(fig.condition)
                       }`}
                     >
                       {fig.condition}
@@ -150,7 +144,7 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
                   <td className="whitespace-nowrap px-4 py-3">
                     <span
                       className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
-                        fig.saleMethod === "競標" ? "bg-orange-500" : "bg-indigo-600"
+                        saleMethodColor(fig.saleMethod)
                       }`}
                     >
                       {fig.saleMethod}
@@ -205,7 +199,7 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   <span
                     className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
-                      fig.condition === "全新未拆" ? "bg-[var(--tag-new)]" : "bg-[var(--tag-opened)]"
+                      conditionColor(fig.condition)
                     }`}
                   >
                     {fig.condition}
@@ -219,7 +213,7 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
                   </span>
                   <span
                     className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
-                      fig.saleMethod === "競標" ? "bg-orange-500" : "bg-indigo-600"
+                      saleMethodColor(fig.saleMethod)
                     }`}
                   >
                     {fig.saleMethod}

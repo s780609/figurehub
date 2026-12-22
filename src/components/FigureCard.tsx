@@ -2,16 +2,9 @@ import Link from "next/link";
 import type { Figure } from "@/data/figures";
 import SkeletonImage from "./SkeletonImage";
 import CardDescription from "./CardDescription";
-
-export const BOX_COLORS: Record<string, string> = {
-  佳: "bg-emerald-600",
-  普通: "bg-yellow-600",
-  差: "bg-red-500",
-  無盒: "bg-neutral-500",
-};
+import { conditionColor, BOX_COLORS, saleMethodColor, soldStatusColor } from "@/lib/badgeColors";
 
 export default function FigureCard({ figure, basePath = "" }: { figure: Figure; basePath?: string }) {
-  const isNew = figure.condition === "全新未拆";
   const firstImage = figure.media.find((m) => m.type === "image");
 
   return (
@@ -40,7 +33,7 @@ export default function FigureCard({ figure, basePath = "" }: { figure: Figure; 
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           <span
             className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
-              isNew ? "bg-[var(--tag-new)]" : "bg-[var(--tag-opened)]"
+              conditionColor(figure.condition)
             }`}
           >
             {figure.condition}
@@ -57,7 +50,7 @@ export default function FigureCard({ figure, basePath = "" }: { figure: Figure; 
           </span>
           <span
             className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
-              figure.saleMethod === "競標" ? "bg-orange-500" : "bg-indigo-600"
+              saleMethodColor(figure.saleMethod)
             }`}
           >
             {figure.saleMethod}
@@ -71,7 +64,7 @@ export default function FigureCard({ figure, basePath = "" }: { figure: Figure; 
           {figure.soldStatus !== "未售出" && (
             <span
               className={`rounded-full px-2 py-0.5 text-xs font-bold text-white ${
-                figure.soldStatus === "已售出" ? "bg-red-600" : "bg-yellow-500"
+                soldStatusColor(figure.soldStatus)
               }`}
             >
               {figure.soldStatus}

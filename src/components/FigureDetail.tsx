@@ -2,13 +2,7 @@ import Link from "next/link";
 import { safeJsonLd } from "@/lib/validation";
 import type { Figure } from "@/data/figures";
 import SkeletonImage from "@/components/SkeletonImage";
-
-const BOX_COLORS: Record<string, string> = {
-  佳: "bg-emerald-600",
-  普通: "bg-yellow-600",
-  差: "bg-red-500",
-  無盒: "bg-neutral-500",
-};
+import { conditionColor, BOX_COLORS, saleMethodColor, soldStatusColor } from "@/lib/badgeColors";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://figurehub.xyz";
 
@@ -72,7 +66,7 @@ export default function FigureDetail({ figure, seller, backHref, backLabel }: Pr
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <span
             className={`inline-block rounded-full px-3 py-1 text-base font-medium text-white ${
-              isNew ? "bg-[var(--tag-new)]" : "bg-[var(--tag-opened)]"
+              conditionColor(figure.condition)
             }`}
           >
             {figure.condition}
@@ -90,7 +84,7 @@ export default function FigureDetail({ figure, seller, backHref, backLabel }: Pr
           {figure.soldStatus !== "未售出" && (
             <span
               className={`inline-block rounded-full px-3 py-1 text-base font-bold text-white ${
-                figure.soldStatus === "已售出" ? "bg-red-600" : "bg-yellow-500"
+                soldStatusColor(figure.soldStatus)
               }`}
             >
               {figure.soldStatus}
@@ -123,7 +117,7 @@ export default function FigureDetail({ figure, seller, backHref, backLabel }: Pr
         </div>
         <div
           className={`px-4 py-2.5 font-medium text-white ${
-            figure.saleMethod === "競標" ? "bg-orange-500" : "bg-indigo-600"
+            saleMethodColor(figure.saleMethod)
           }`}
         >
           {figure.saleMethod}

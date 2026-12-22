@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Figure } from "@/data/figures";
 import CardDescription from "./CardDescription";
-import { BOX_COLORS } from "./FigureCard";
+import { conditionColor, BOX_COLORS, saleMethodColor, soldStatusColor } from "@/lib/badgeColors";
 
 /** 名稱欄固定在左側：手機水平捲動時仍看得到名稱（與首頁表格一致） */
 const NAME_COL =
@@ -47,7 +47,7 @@ export default function SellerFigureTable({
                 {fig.description && <CardDescription text={fig.description} className="mt-1 max-w-[360px]" />}
               </td>
               <td className="whitespace-nowrap px-4 py-3">
-                <span className={`${BADGE} ${fig.condition === "全新未拆" ? "bg-[var(--tag-new)]" : "bg-[var(--tag-opened)]"}`}>
+                <span className={`${BADGE} ${conditionColor(fig.condition)}`}>
                   {fig.condition}
                 </span>
               </td>
@@ -58,7 +58,7 @@ export default function SellerFigureTable({
                 <span className={`${BADGE} bg-blue-600`}>{fig.shippingMethod}</span>
               </td>
               <td className="whitespace-nowrap px-4 py-3">
-                <span className={`${BADGE} ${fig.saleMethod === "競標" ? "bg-orange-500" : "bg-indigo-600"}`}>
+                <span className={`${BADGE} ${saleMethodColor(fig.saleMethod)}`}>
                   {fig.saleMethod}
                 </span>
               </td>
@@ -69,7 +69,7 @@ export default function SellerFigureTable({
                 {fig.soldStatus === "未售出" ? (
                   <span className="text-sm text-[var(--foreground)]/60">未售出</span>
                 ) : (
-                  <span className={`${BADGE} font-bold ${fig.soldStatus === "已售出" ? "bg-red-600" : "bg-yellow-500"}`}>
+                  <span className={`${BADGE} font-bold ${soldStatusColor(fig.soldStatus)}`}>
                     {fig.soldStatus}
                   </span>
                 )}
