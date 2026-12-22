@@ -2,6 +2,20 @@
 
 ## 2026-12-19
 
+### feat(admin): 預購表格名稱旁顯示備註圖示
+
+**變更檔案**
+- `src/components/StickyNameCell.tsx`
+- `src/components/PreorderNote.tsx`
+- `src/components/AdminPreorderList.tsx`
+
+**內容**
+- 預購列表「表格模式」中，有填備註的預購會在固定名稱欄的名稱旁顯示備註圖示；沒有備註不顯示。
+- 桌面：滑鼠移入圖示，以與名稱相同樣式的 tooltip 顯示完整備註（保留換行）。
+- 手機：點擊圖示（或名稱）展開，於名稱下方顯示完整備註，再點一次收合。
+- `StickyNameCell` 新增可選的 `note` 參數，tooltip 改為可顯示任意文字；模型管理表格未傳入 `note`，行為不變。
+- 備註圖示抽成 `NoteIcon`，與卡片、時間軸的備註共用。
+
 ### feat(admin): 預購模型新增備註欄位
 
 **變更檔案**
