@@ -6,6 +6,7 @@ import type { SoldFigure, SoldSort } from "@/data/figures";
 import { loadSoldFigures } from "@/lib/actions";
 import SkeletonImage from "./SkeletonImage";
 import Spinner from "./Spinner";
+import { NoteIcon } from "./PreorderNote";
 
 const BOX_COLORS: Record<string, string> = {
   佳: "bg-emerald-600",
@@ -239,6 +240,13 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
                     {fig.saleMethod}
                   </span>
                 </div>
+                {/* 說明：最多兩行，完整內容在詳情頁（整張卡片是連結，不放展開按鈕） */}
+                {fig.description && (
+                  <p title={fig.description} className="mt-2 flex gap-1.5 text-xs leading-relaxed text-[var(--foreground)]/60">
+                    <NoteIcon className="mt-[3px] h-3 w-3 shrink-0" />
+                    <span className="line-clamp-2 min-w-0 whitespace-pre-line wrap-anywhere">{fig.description}</span>
+                  </p>
+                )}
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <span className="text-lg font-bold text-[var(--accent)]">
                     NT${(fig.dealPrice ?? fig.price).toLocaleString()}

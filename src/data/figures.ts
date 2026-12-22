@@ -199,11 +199,14 @@ export interface SoldFigure {
   imageUrl: string | null;
   /** 成交日期，格式 YYYY-MM-DD */
   dealDate: string | null;
+  /** 說明摘要（首頁卡片只顯示兩行，最多傳前 SOLD_DESCRIPTION_MAX 字以減少傳輸量） */
+  description: string | null;
 }
 
 export type SoldSort = "latest" | "priceAsc" | "priceDesc";
 
 const SOLD_PAGE_SIZE = 24;
+const SOLD_DESCRIPTION_MAX = 300;
 
 /** 前台首頁用：分頁取得已售出的模型（含賣家資訊與首張照片） */
 export async function getSoldFigures(
@@ -225,6 +228,7 @@ export async function getSoldFigures(
       boxCondition: figuresTable.boxCondition,
       saleMethod: figuresTable.saleMethod,
       dealDate: figuresTable.dealDate,
+      description: figuresTable.description,
       sellerName: users.name,
       sellerSlug: users.slug,
     })
@@ -257,6 +261,10 @@ export async function getSoldFigures(
   return {
     items: pageRows.map((r) => ({
       ...r,
+      description:
+        r.description && r.description.length > SOLD_DESCRIPTION_MAX
+          ? `${r.description.slice(0, SOLD_DESCRIPTION_MAX)}…`
+          : r.description,
       imageUrl: firstImage.get(r.id) ?? null,
     })),
     hasMore: rows.length > SOLD_PAGE_SIZE,
