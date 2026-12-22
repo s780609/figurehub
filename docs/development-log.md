@@ -2,6 +2,24 @@
 
 ## 2026-12-19
 
+### fix(ui): 修正表格／卡片切換閃爍並共用切換邏輯
+
+**變更檔案**
+- `src/lib/useViewMode.ts`（新增）
+- `src/components/ViewToggle.tsx`（新增）
+- `src/components/HomeFigureList.tsx`
+- `src/components/FigureList.tsx`
+- `src/components/SellerFigureTable.tsx`
+- `src/components/AdminFigureList.tsx`
+- `src/components/AdminPreorderList.tsx`
+
+**內容**
+- 問題：伺服器產生頁面時不知道螢幕寬度，第一次畫面固定用寫死的模式（首頁、後台為表格，賣家頁為卡片），瀏覽器接手後才換成正確模式，造成閃一下（例如賣家頁桌面每次先出現卡片）。
+- `useViewMode(storageKey)`：掛載前回傳 `null`（自動），兩種模式都畫出，由 CSS 依寬度只顯示一種（手機卡片、640px 以上表格，`viewClass()` 產生 `max-sm:hidden`／`sm:hidden`）；掛載後換成 localStorage 記住的選擇，沒選過就依寬度決定，之後只保留一種模式的 DOM。
+- 只有「選過與預設相反模式」的使用者，打開時仍會先看到預設模式再切換。
+- `ViewToggle`：首頁、賣家頁、後台模型管理、預購共用同一個切換按鈕（帶圖示，沿用後台樣式）；自動狀態下依寬度標示目前顯示的模式，並加上 `aria-pressed`。
+- `SellerFigureTable` 新增 `className` 參數；移除 `AdminFigureList`、`AdminPreorderList` 設定了但沒用到的 `mounted` 狀態。
+
 ### feat(seller): 賣家頁桌面版預設顯示表格
 
 **變更檔案**
