@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import NameInput from "./NameInput";
+import { useAutoGrow } from "@/lib/useAutoGrow";
 import type { Figure } from "@/data/figures";
 import { extractFolderId, listFolderMedia } from "@/lib/gdrive";
 import Spinner from "./Spinner";
@@ -43,6 +44,8 @@ export default function FigureForm({ action, figure, initial }: Props) {
   const [mediaList, setMediaList] = useState<MediaItem[]>(
     figure?.media ?? []
   );
+  // 說明欄跟著內容長高，長說明不需在框內捲動即可看完
+  const { ref: descriptionRef, resize: resizeDescription } = useAutoGrow();
   const [saleMethod, setSaleMethod] = useState(figure?.saleMethod ?? "出售");
   const [price, setPrice] = useState(figure?.price?.toString() ?? initial?.price.toString() ?? "");
   const [dealPrice, setDealPrice] = useState(figure?.dealPrice?.toString() ?? (figure?.saleMethod === "出售" ? figure?.price?.toString() ?? "" : initial?.price.toString() ?? ""));
@@ -359,11 +362,13 @@ export default function FigureForm({ action, figure, initial }: Props) {
           說明
         </label>
         <textarea
+          ref={descriptionRef}
           id="description"
           name="description"
           rows={3}
           defaultValue={figure?.description}
-          className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2 text-base outline-none focus:border-[var(--accent)] resize-y"
+          onInput={resizeDescription}
+          className="block w-full resize-none overflow-hidden wrap-anywhere rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2 text-base outline-none focus:border-[var(--accent)]"
         />
       </div>
 
