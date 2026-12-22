@@ -268,9 +268,9 @@ export default function AdminFigureList({
           {sortedFigures.map((fig) => (
             <div key={fig.id} className="flex flex-col rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] overflow-hidden">
               <div className="flex flex-1">
-                <div className="flex-1 p-4">
+                <div className="min-w-0 flex-1 p-4">
                   <div className="mb-2 flex items-start justify-between gap-2">
-                    <h3 className="min-w-0 font-medium leading-snug text-sm">{fig.name}</h3>
+                    <h3 className="min-w-0 wrap-anywhere font-medium leading-snug text-sm">{fig.name}</h3>
                     <SoldStatusBadge figId={fig.id} soldStatus={fig.soldStatus} cycleAction={cycleSoldStatusAction} />
                   </div>
                   <div className="mb-2 text-lg font-bold text-[var(--accent)]">

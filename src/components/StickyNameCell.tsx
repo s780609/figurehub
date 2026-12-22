@@ -66,7 +66,7 @@ export default function StickyNameCell({ name, odd }: Props) {
           setExpanded((v) => !v);
           setTip(null);
         }}
-        className={`cursor-pointer break-words leading-snug ${expanded ? "block" : "line-clamp-2"}`}
+        className={`cursor-pointer wrap-anywhere leading-snug ${expanded ? "block" : "line-clamp-2"}`}
       >
         {name}
       </span>

@@ -342,9 +342,9 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
         <div className="grid gap-3 sm:grid-cols-2">
           {sortedPreorders.map((p) => (
             <div key={p.id} className="flex flex-col rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] overflow-hidden">
-              <div className="flex-1 p-4">
+              <div className="min-w-0 flex-1 p-4">
                 <div className="mb-2 flex items-start justify-between gap-2">
-                  <h3 className="min-w-0 font-medium leading-snug text-sm">{p.name}</h3>
+                  <h3 className="min-w-0 wrap-anywhere font-medium leading-snug text-sm">{p.name}</h3>
                   <StatusToggle id={p.id} status={p.status} toggleAction={toggleArrivedAction} />
                 </div>
                 <div className="mb-2 text-lg font-bold text-[var(--accent)]">
