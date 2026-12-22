@@ -2,6 +2,19 @@
 
 ## 2026-12-19
 
+### fix(admin): 產生文章頁預覽框跟著內容長高
+
+**變更檔案**
+- `src/lib/useAutoGrow.ts`（新增）
+- `src/components/NameInput.tsx`
+- `src/components/ArticleGenerator.tsx`
+
+**內容**
+- 產生文章頁的「預覽文章」原本是固定 300px 高的 textarea，實測 3 件模型時售文約 900px、競標文約 1550px（手機），只看得到 1/3～1/5，需在框內捲動才能確認整篇。
+- 預覽框改為跟著文章內容自動長高（最小仍為 300px），切換售文／競標文、勾選模型、手動編輯文字時都會重新計算高度；名稱等長字串以 `wrap-anywhere` 換行。
+- 因高度改為自動計算，移除原本可手動拖曳調整高度（`resize-y`）。
+- 將 `NameInput` 的自動長高邏輯抽成共用 hook `useAutoGrow`，兩處共用，`NameInput` 行為不變。
+
 ### fix(admin): 預購進度時間軸明細完整顯示名稱
 
 **變更檔案**
