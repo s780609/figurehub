@@ -138,7 +138,15 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
                     {/* 說明：最多兩行；限制寬度，避免長說明把自動寬度的名稱欄撐寬 */}
                     {fig.description && <CardDescription text={fig.description} className="mt-1 max-w-[360px]" />}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3">{fig.condition}</td>
+                  <td className="whitespace-nowrap px-4 py-3">
+                    <span
+                      className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
+                        fig.condition === "全新未拆" ? "bg-[var(--tag-new)]" : "bg-[var(--tag-opened)]"
+                      }`}
+                    >
+                      {fig.condition}
+                    </span>
+                  </td>
                   <td className="whitespace-nowrap px-4 py-3">
                     <span
                       className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
