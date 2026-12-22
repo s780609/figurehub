@@ -2,11 +2,11 @@
 
 import { db } from "@/lib/db";
 import { figures, figureMedia, preorderFigures } from "@/lib/schema";
-import { eq, and, isNull } from "drizzle-orm";
+import { eq, and, isNull, count } from "drizzle-orm";
 import { getSoldFigures, type SoldSort } from "@/data/figures";
 import { defaultDealDate } from "@/lib/dealDate";
 import { getCurrentUserId, isCurrentUserAdmin, signOut } from "@/lib/auth";
-import { isUuid, parseFigureForm, parsePreorderForm } from "@/lib/validation";
+import { isUuid, parseFigureForm, parsePreorderForm, ValidationError } from "@/lib/validation";
 import { ensurePreorderNoteColumn } from "@/lib/migrations";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -44,6 +44,22 @@ async function requireOwnPreorder(id: string, userId: string) {
   return existing;
 }
 
+// ---------- 數量上限 ----------
+// 開放任何 Google 帳號登入，限制每人資料筆數，避免單一帳號大量寫入灌爆資料庫或洗版首頁。
+
+const MAX_FIGURES_PER_USER = 3000;
+const MAX_PREORDERS_PER_USER = 3000;
+
+async function requireFigureQuota(userId: string) {
+  const [{ n }] = await db.select({ n: count() }).from(figures).where(eq(figures.userId, userId));
+  if (n >= MAX_FIGURES_PER_USER) throw new ValidationError(`每個帳號最多 ${MAX_FIGURES_PER_USER} 筆模型`);
+}
+
+async function requirePreorderQuota(userId: string) {
+  const [{ n }] = await db.select({ n: count() }).from(preorderFigures).where(eq(preorderFigures.userId, userId));
+  if (n >= MAX_PREORDERS_PER_USER) throw new ValidationError(`每個帳號最多 ${MAX_PREORDERS_PER_USER} 筆預購`);
+}
+
 // ---------- Figures CRUD ----------
 
 export async function createFigure(formData: FormData) {
@@ -51,6 +67,7 @@ export async function createFigure(formData: FormData) {
   if (!userId) redirect("/admin/login");
 
   const { values, media: mediaList } = parseFigureForm(formData);
+  await requireFigureQuota(userId);
 
   const [inserted] = await db
     .insert(figures)
@@ -159,6 +176,7 @@ export async function createPreorder(formData: FormData) {
   const { name, releaseDate, price, arrived, store, platform, note } = parsePreorderForm(formData);
 
   await ensurePreorderNoteColumn();
+  await requirePreorderQuota(userId);
   await db.insert(preorderFigures).values({
     userId,
     name,
@@ -220,8 +238,11 @@ export async function togglePreorderArrived(id: string) {
 // ---------- 首頁成交紀錄 ----------
 
 /** 首頁無限捲動 / 排序用：分頁載入已售出模型（公開資料，不需登入） */
+const MAX_SOLD_OFFSET = 10_000;
+
 export async function loadSoldFigures(offset: number, sort: SoldSort) {
-  const safeOffset = Number.isInteger(offset) && offset >= 0 ? offset : 0;
+  // 任何人都能直接呼叫此 Server Action：限制 offset，避免超大值讓資料庫做大量掃描
+  const safeOffset = Number.isInteger(offset) && offset >= 0 ? Math.min(offset, MAX_SOLD_OFFSET) : 0;
   const safeSort: SoldSort = sort === "priceAsc" || sort === "priceDesc" ? sort : "latest";
   return getSoldFigures(safeOffset, safeSort);
 }
