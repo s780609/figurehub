@@ -2,6 +2,15 @@
 
 ## 2026-12-19
 
+### fix(figure): 詳情頁說明保留換行
+
+**變更檔案**
+- `src/components/FigureDetail.tsx`
+
+**內容**
+- 詳情頁（`/figure/[id]`、`/u/[slug]/figure/[id]`）的說明原本不保留換行，多行說明會被擠成一段；改用 `whitespace-pre-line`，與首頁卡片、後台顯示一致。
+- 同時加上 `wrap-anywhere`，無空白的長字串會換行。
+
 ### feat(home): 首頁卡片顯示模型說明
 
 **變更檔案**
