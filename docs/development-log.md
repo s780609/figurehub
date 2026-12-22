@@ -2,6 +2,14 @@
 
 ## 2026-12-19
 
+### feat(seller): 賣家頁桌面版預設顯示表格
+
+**變更檔案**
+- `src/components/FigureList.tsx`
+
+**內容**
+- 賣家頁沒有選過模式時，桌面（寬度 640px 以上）預設表格、手機預設卡片，與首頁一致；已選過的訪客維持上次的選擇（`localStorage` 的 `seller-view`）。
+
 ### feat(seller): 賣家頁新增表格模式
 
 **變更檔案**
