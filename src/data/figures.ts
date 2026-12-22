@@ -117,10 +117,18 @@ export async function getFiguresBySlug(slug: string): Promise<Figure[]> {
   return rows.map((row) => mapRow(row, mediaByFigure.get(row.id) ?? []));
 }
 
-/** 前台用：依 slug 取得使用者資訊 */
+/** 公開頁需要的使用者欄位：不含 email、googleId 等個資，避免不小心傳到瀏覽器 */
+const PUBLIC_USER_COLUMNS = {
+  id: users.id,
+  name: users.name,
+  slug: users.slug,
+  avatarUrl: users.avatarUrl,
+};
+
+/** 前台用：依 slug 取得使用者公開資訊 */
 export async function getUserBySlug(slug: string) {
   const [user] = await db
-    .select()
+    .select(PUBLIC_USER_COLUMNS)
     .from(users)
     .where(eq(users.slug, slug))
     .limit(1);
@@ -128,10 +136,10 @@ export async function getUserBySlug(slug: string) {
   return user ?? null;
 }
 
-/** 前台用：依 id 取得使用者資訊 */
+/** 前台用：依 id 取得使用者公開資訊 */
 export async function getUserById(id: string) {
   const [user] = await db
-    .select()
+    .select(PUBLIC_USER_COLUMNS)
     .from(users)
     .where(eq(users.id, id))
     .limit(1);
