@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import NameInput from "./NameInput";
 import type { Figure } from "@/data/figures";
 import { extractFolderId, listFolderMedia } from "@/lib/gdrive";
 import Spinner from "./Spinner";
@@ -190,14 +191,7 @@ export default function FigureForm({ action, figure, initial }: Props) {
         <label htmlFor="name" className="mb-1 block text-base font-medium">
           模型名稱 *
         </label>
-        <input
-          id="name"
-          name="name"
-          type="text"
-          required
-          defaultValue={figure?.name ?? initial?.name}
-          className="w-full rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-2 text-base outline-none focus:border-[var(--accent)]"
-        />
+        <NameInput defaultValue={figure?.name ?? initial?.name} />
       </div>
 
       {/* 價格 & 成交價格 */}
