@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { NAME_COL_WIDTH, STICKY_COL_SHADOW } from "@/lib/tableStyles";
-import PreorderNote, { NoteIcon } from "./PreorderNote";
+import NoteText, { NoteIcon } from "./NoteText";
 
 /** 固定欄位需要不透明背景，否則水平捲動時後方欄位會透出來；顏色與表格的斑馬紋／hover 對齊 */
 const BG_EVEN = "bg-[var(--background)]";
@@ -96,7 +96,7 @@ export default function StickyNameCell({ name, odd, note, noteLabel = "備註" }
           </button>
         )}
       </div>
-      {expanded && note && <PreorderNote note={note} className="mt-1.5 font-normal" />}
+      {expanded && note && <NoteText note={note} className="mt-1.5 font-normal" />}
       {tip &&
         createPortal(
           <div

@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import type { PreorderFigure } from "@/data/preorders";
 import type { PreorderStatus } from "@/lib/preorderStatus";
 import Spinner from "./Spinner";
-import PreorderNote from "./PreorderNote";
+import NoteText from "./NoteText";
 import StickyNameCell from "./StickyNameCell";
 import { NAME_COL_WIDTH, STICKY_COL_SHADOW } from "@/lib/tableStyles";
 import ViewToggle from "./ViewToggle";
@@ -329,7 +329,7 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
                   <span className="inline-block rounded-full border border-[var(--card-border)] px-2 py-0.5 text-xs text-[var(--foreground)]/60">{p.store}</span>
                   <span className="inline-block rounded-full border border-[var(--card-border)] px-2 py-0.5 text-xs text-[var(--foreground)]/60">{p.platform}</span>
                 </div>
-                {p.note && <PreorderNote note={p.note} className="mt-2" collapsible />}
+                {p.note && <NoteText note={p.note} className="mt-2" collapsible />}
               </div>
               <div className="flex items-center justify-end gap-1 border-t border-[var(--card-border)] px-3 py-2">
                 <Link href={`/admin/preorders/${p.id}/edit`} className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--foreground)]/50 hover:text-[var(--accent)] transition-colors" title="編輯">

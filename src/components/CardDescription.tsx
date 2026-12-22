@@ -1,4 +1,4 @@
-import { NoteIcon } from "./PreorderNote";
+import { NoteIcon } from "./NoteText";
 
 /**
  * 公開卡片與首頁表格的說明：最多兩行、保留換行、長字串可換行，滑鼠移入可看內容。

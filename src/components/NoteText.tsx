@@ -19,7 +19,7 @@ interface Props {
 }
 
 /** 備註／說明文字：保留換行、長字串可換行；只在有內容時使用（預購備註、模型說明共用） */
-export default function PreorderNote({ note, className = "", collapsible = false }: Props) {
+export default function NoteText({ note, className = "", collapsible = false }: Props) {
   const textRef = useRef<HTMLSpanElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [overflowing, setOverflowing] = useState(false);

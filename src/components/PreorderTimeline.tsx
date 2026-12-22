@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import type { PreorderFigure } from "@/data/preorders";
-import PreorderNote from "./PreorderNote";
+import NoteText from "./NoteText";
 
 interface Props {
   preorders: PreorderFigure[];
@@ -187,7 +187,7 @@ export default function PreorderTimeline({ preorders }: Props) {
                       {p.platform}
                     </span>
                   </div>
-                  {p.note && <PreorderNote note={p.note} className="mt-2" />}
+                  {p.note && <NoteText note={p.note} className="mt-2" />}
                 </div>
                 <div className="flex shrink-0 items-center justify-end gap-3">
                   <span className="text-base font-bold text-[var(--accent)]">
