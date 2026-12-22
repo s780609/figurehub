@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import type { Figure, SoldStatus, SaleMethod } from "@/data/figures";
 import FigureCard from "./FigureCard";
+import SellerFigureTable from "./SellerFigureTable";
 
 type SoldFilter = SoldStatus | "all";
 type SaleFilter = SaleMethod | "all";
@@ -22,6 +23,17 @@ export default function FigureList({ figures, basePath = "" }: { figures: Figure
     if (v === "出售" || v === "競標" || v === "all") return v;
     return "all";
   });
+
+  // 表格／卡片模式：預設卡片，記住使用者上次的選擇
+  const [view, setView] = useState<"table" | "card">("card");
+  useEffect(() => {
+    const saved = localStorage.getItem("seller-view");
+    if (saved === "table" || saved === "card") setView(saved);
+  }, []);
+  const changeView = (v: "table" | "card") => {
+    setView(v);
+    localStorage.setItem("seller-view", v);
+  };
 
   // 同步 URL query string
   useEffect(() => {
@@ -70,11 +82,33 @@ export default function FigureList({ figures, basePath = "" }: { figures: Figure
         </div>
       </div>
 
+      {/* 切換按鈕 */}
+      <div className="mb-4 flex justify-end">
+        <div className="flex overflow-hidden rounded-lg border border-[var(--card-border)]">
+          {(["table", "card"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => changeView(v)}
+              className={`px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
+                view === v
+                  ? "bg-[var(--accent)] text-white"
+                  : "hover:bg-[var(--accent)]/10"
+              }`}
+            >
+              {v === "table" ? "表格" : "卡片"}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* 模型列表 */}
       {filtered.length === 0 ? (
         <p className="text-center text-[var(--foreground)]/40">
           目前沒有符合條件的模型
         </p>
+      ) : view === "table" ? (
+        <SellerFigureTable figures={filtered} basePath={basePath} />
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:gap-6">
           {filtered.map((fig) => (

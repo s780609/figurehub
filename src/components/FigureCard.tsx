@@ -3,7 +3,7 @@ import type { Figure } from "@/data/figures";
 import SkeletonImage from "./SkeletonImage";
 import CardDescription from "./CardDescription";
 
-const BOX_COLORS: Record<string, string> = {
+export const BOX_COLORS: Record<string, string> = {
   佳: "bg-emerald-600",
   普通: "bg-yellow-600",
   差: "bg-red-500",
