@@ -160,6 +160,8 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
                     >
                       {fig.name}
                     </Link>
+                    {/* 說明：最多兩行；限制寬度，避免長說明把自動寬度的名稱欄撐寬 */}
+                    {fig.description && <CardDescription text={fig.description} className="mt-1 max-w-[360px]" />}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3">{fig.condition}</td>
                   <td className="whitespace-nowrap px-4 py-3">
