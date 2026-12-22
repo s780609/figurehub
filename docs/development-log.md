@@ -2,6 +2,19 @@
 
 ## 2026-12-19
 
+### feat(seller): 賣家頁新增表格模式
+
+**變更檔案**
+- `src/components/SellerFigureTable.tsx`（新增）
+- `src/components/FigureList.tsx`
+- `src/components/FigureCard.tsx`
+
+**內容**
+- 賣家頁（`/u/[slug]`）篩選器下方新增「表格／卡片」切換，選擇記在 `localStorage`（`seller-view`）。預設維持卡片（公開頁面，不改變訪客原本看到的畫面）。
+- 表格欄位：模型名稱、狀況、盒況、交易方式、銷售方式、價格、狀態；標籤配色與卡片一致（`BOX_COLORS` 由 `FigureCard` 匯出共用）。
+- 名稱欄固定在左側（手機 160px），名稱連到詳情頁，下方以 `CardDescription` 顯示說明（最多兩行、寬度上限 360px），樣式與首頁表格一致。
+- 售出狀態與銷售方式篩選同樣套用於表格。
+
 ### feat(home): 首頁表格顯示模型說明
 
 **變更檔案**
