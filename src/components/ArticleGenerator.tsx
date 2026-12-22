@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Figure } from "@/data/figures";
+import { useAutoGrow } from "@/lib/useAutoGrow";
 
 type ArticleType = "sell" | "bid";
 
@@ -177,6 +178,8 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
   const [isManuallyEdited, setIsManuallyEdited] = useState(false);
 
   const displayArticle = isManuallyEdited ? editedArticle : article;
+  // 預覽框跟著文章內容長高，整篇文章不需在框內捲動即可看完
+  const { ref: previewRef } = useAutoGrow(selectedFigures.length > 0 ? displayArticle : undefined);
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(displayArticle);
@@ -379,12 +382,13 @@ ${SITE_URL}/u/${slug}?saleMethod=競標
           <p className="text-sm text-[var(--foreground)]/40 py-8 text-center">請至少勾選一個模型</p>
         ) : (
           <textarea
+            ref={previewRef}
             value={displayArticle}
             onChange={(e) => {
               setEditedArticle(e.target.value);
               setIsManuallyEdited(true);
             }}
-            className="w-full resize-y rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-4 text-sm leading-relaxed min-h-[300px] focus:border-[var(--accent)] focus:outline-none transition-colors"
+            className="block w-full resize-none overflow-hidden wrap-anywhere rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-4 text-sm leading-relaxed min-h-[300px] focus:border-[var(--accent)] focus:outline-none transition-colors"
           />
         )}
       </div>
