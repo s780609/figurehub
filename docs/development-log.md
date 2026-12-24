@@ -1,5 +1,27 @@
 # FigureHub 開發紀錄
 
+## 2026-12-24
+
+### feat(mobile): 手機版體驗改善
+
+**變更檔案**
+- `src/components/ContactBar.tsx`（新增）
+- `src/components/PhotoGallery.tsx`（新增）
+- `src/components/MediaEditor.tsx`（新增）
+- `src/lib/sellerContact.ts`（新增）
+- `src/components/FigureDetail.tsx`、`Footer.tsx`、`FigureForm.tsx`、`AdminFigureList.tsx`
+- `src/data/figures.ts`、`src/lib/gdrive.ts`
+- `src/app/page.tsx`、`src/app/layout.tsx`、`src/app/globals.css`
+
+**內容**
+- 詳情頁聯絡列：未售出的模型在手機底部固定顯示價格、「複製 ID」、「LINE 詢問」，640px 以上為一般區塊；底部以 `env(safe-area-inset-bottom)` 避開 iPhone 橫條（`viewport-fit=cover`）。
+- LINE ID 在 `sellerContact.ts` 以賣場 slug 對應：`users` 資料表沒有聯絡方式欄位，沒設定的賣家不顯示聯絡列，避免買家聯絡到別人。日後要讓賣家自行填寫，需新增資料表欄位。
+- 詳情頁照片：手機改為左右滑動並顯示張數，桌面維持兩欄；點照片開啟全螢幕檢視（原生 `dialog`，可滑動、方向鍵、Esc 關閉）。
+- 首頁：最上方新增「在售中」，列出所有賣家最新上架的未售出模型（`getForSaleFigures()`，最多 12 筆），下方為「成交紀錄」。
+- 模型表單：媒體改為縮圖格，點照片設為封面；排序、改連結、刪除在「排序與刪除」模式，按鈕 44px。重新抓取資料夾時，原本的封面還在就保留。縮圖用 `toThumbUrl()` 取小尺寸，儲存的網址不變。
+- 後台模型列表：預設新的在前；卡片的刪除與編輯分到兩側並放大；「已售出」改回「未售出」會清掉成交日期，先跳確認。
+- 未變更資料庫結構。
+
 ## 2026-12-23
 
 ### fix(ui): 修正網路慢時照片一直透明
