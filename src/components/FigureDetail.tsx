@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { safeJsonLd } from "@/lib/validation";
 import type { Figure } from "@/data/figures";
-import SkeletonImage from "@/components/SkeletonImage";
+import PhotoGallery from "@/components/PhotoGallery";
 import ContactBar from "@/components/ContactBar";
 import { getSellerLineId } from "@/lib/sellerContact";
 import { conditionColor, BOX_COLORS, saleMethodColor, soldStatusColor } from "@/lib/badgeColors";
@@ -156,23 +156,7 @@ export default function FigureDetail({ figure, seller, backHref, backLabel }: Pr
       )}
 
       {/* 照片 */}
-      {images.length > 0 && (
-        <div className="mb-6 grid gap-4 sm:grid-cols-2">
-          {images.map((m, i) => (
-            <div
-              key={i}
-              className="relative flex items-center justify-center overflow-hidden rounded-lg border border-[var(--card-border)] bg-neutral-100 dark:bg-neutral-800 min-h-[200px]"
-            >
-              <SkeletonImage
-                src={m.url}
-                alt={`${figure.name} 照片 ${i + 1}`}
-                className="max-w-full h-auto object-contain"
-                loading={i === 0 ? "eager" : "lazy"}
-              />
-            </div>
-          ))}
-        </div>
-      )}
+      {images.length > 0 && <PhotoGallery name={figure.name} urls={images.map((m) => m.url)} />}
 
       {/* 影片 */}
       {videos.length > 0 && (
