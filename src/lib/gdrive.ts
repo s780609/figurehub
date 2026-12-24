@@ -36,6 +36,15 @@ export function toImageUrl(fileId: string): string {
 }
 
 /**
+ * 後台縮圖用的小尺寸網址：只改 Google Drive thumbnail 的 sz 參數，其他網址原樣回傳
+ */
+export function toThumbUrl(url: string, width = 400): string {
+  return url.startsWith("https://drive.google.com/thumbnail")
+    ? url.replace(/([?&]sz=)w\d+/, `$1w${width}`)
+    : url;
+}
+
+/**
  * Google Drive 影片嵌入 URL（透過 preview endpoint，配合 iframe 使用）
  */
 export function toVideoEmbedUrl(fileId: string): string {

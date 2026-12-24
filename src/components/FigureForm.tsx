@@ -7,6 +7,7 @@ import type { Figure } from "@/data/figures";
 import { extractFolderId, listFolderMedia } from "@/lib/gdrive";
 import Spinner from "./Spinner";
 import SubmitButton from "./SubmitButton";
+import MediaEditor, { coverIndex, moveToFront, type MediaItem } from "./MediaEditor";
 
 const weekDays = ["日", "一", "二", "三", "四", "五", "六"];
 
@@ -33,11 +34,6 @@ interface Props {
   figure?: Figure;
   /** 新增時的預填值（例如從預購模型複製） */
   initial?: { name: string; price: number };
-}
-
-interface MediaItem {
-  type: "image" | "video";
-  url: string;
 }
 
 export default function FigureForm({ action, figure, initial }: Props) {
@@ -122,46 +118,15 @@ export default function FigureForm({ action, figure, initial }: Props) {
         return;
       }
 
-      setMediaList(driveFiles.map((f) => ({ type: f.type, url: f.url })));
+      const fetched: MediaItem[] = driveFiles.map((f) => ({ type: f.type, url: f.url }));
+      // 重新抓取時，原本的封面還在資料夾裡就保留，不被新照片取代
+      const coverUrl = mediaList[coverIndex(mediaList)]?.url;
+      setMediaList(moveToFront(fetched, fetched.findIndex((m) => m.url === coverUrl)));
     } catch {
       setFetchError("抓取失敗，請確認資料夾已公開分享");
     } finally {
       setFetching(false);
     }
-  }
-
-  function addMedia() {
-    setMediaList([...mediaList, { type: "image", url: "" }]);
-  }
-
-  function removeMedia(index: number) {
-    setMediaList(mediaList.filter((_, i) => i !== index));
-  }
-
-  function moveMedia(from: number, to: number) {
-    if (to < 0 || to >= mediaList.length) return;
-    const updated = [...mediaList];
-    const [item] = updated.splice(from, 1);
-    updated.splice(to, 0, item);
-    setMediaList(updated);
-  }
-
-  function setAsFirst(index: number) {
-    if (index === 0) return;
-    const updated = [...mediaList];
-    const [item] = updated.splice(index, 1);
-    updated.unshift(item);
-    setMediaList(updated);
-  }
-
-  function updateMedia(index: number, field: "type" | "url", value: string) {
-    const updated = [...mediaList];
-    if (field === "type") {
-      updated[index] = { ...updated[index], type: value as "image" | "video" };
-    } else {
-      updated[index] = { ...updated[index], url: value };
-    }
-    setMediaList(updated);
   }
 
   return (
@@ -402,95 +367,7 @@ export default function FigureForm({ action, figure, initial }: Props) {
       </div>
 
       {/* 媒體列表 */}
-      <div>
-        <div className="mb-2 flex items-center justify-between">
-          <label className="text-base font-medium">
-            照片/影片（{mediaList.length} 個）
-          </label>
-          <button
-            type="button"
-            onClick={addMedia}
-            className="rounded border border-[var(--accent)] px-2 py-1 text-xs text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white transition-colors"
-          >
-            + 手動新增
-          </button>
-        </div>
-
-        {mediaList.length === 0 && (
-          <p className="text-base text-[var(--foreground)]/40">
-            尚未新增任何媒體，請貼上資料夾連結並點「抓取」
-          </p>
-        )}
-
-        <div className="space-y-2 max-h-96 overflow-y-auto">
-          {mediaList.map((m, i) => (
-            <div key={i} className="flex gap-2 items-center">
-              <span className="shrink-0 w-6 text-center text-xs text-[var(--foreground)]/40">
-                {i + 1}
-              </span>
-              <span
-                className={`shrink-0 rounded px-1.5 py-0.5 text-xs font-medium text-white ${
-                  m.type === "image" ? "bg-blue-500" : "bg-purple-500"
-                }`}
-              >
-                {m.type === "image" ? "圖" : "影"}
-              </span>
-              <input
-                type="text"
-                value={m.url}
-                onChange={(e) => updateMedia(i, "url", e.target.value)}
-                placeholder="Google Drive 連結"
-                className="flex-1 min-w-0 rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-3 py-1.5 text-xs outline-none focus:border-[var(--accent)] truncate"
-              />
-              <select
-                value={m.type}
-                onChange={(e) => updateMedia(i, "type", e.target.value)}
-                className="shrink-0 rounded border border-[var(--card-border)] bg-[var(--background)] px-1 py-1.5 text-xs outline-none"
-              >
-                <option value="image">照片</option>
-                <option value="video">影片</option>
-              </select>
-              <div className="shrink-0 flex gap-0.5">
-                {i !== 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setAsFirst(i)}
-                    title="設為首張"
-                    className="rounded border border-amber-500 px-1 py-1 text-xs text-amber-500 hover:bg-amber-500 hover:text-white transition-colors"
-                  >
-                    1st
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => moveMedia(i, i - 1)}
-                  disabled={i === 0}
-                  title="上移"
-                  className="rounded border border-[var(--card-border)] px-1 py-1 text-xs hover:bg-[var(--accent)] hover:text-white hover:border-[var(--accent)] transition-colors disabled:opacity-25 disabled:pointer-events-none"
-                >
-                  &#9650;
-                </button>
-                <button
-                  type="button"
-                  onClick={() => moveMedia(i, i + 1)}
-                  disabled={i === mediaList.length - 1}
-                  title="下移"
-                  className="rounded border border-[var(--card-border)] px-1 py-1 text-xs hover:bg-[var(--accent)] hover:text-white hover:border-[var(--accent)] transition-colors disabled:opacity-25 disabled:pointer-events-none"
-                >
-                  &#9660;
-                </button>
-              </div>
-              <button
-                type="button"
-                onClick={() => removeMedia(i)}
-                className="shrink-0 rounded border border-red-500 px-1.5 py-1 text-xs text-red-500 hover:bg-red-500 hover:text-white transition-colors"
-              >
-                X
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
+      <MediaEditor items={mediaList} onChange={setMediaList} />
 
       <SubmitButton
         className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-base font-medium text-white hover:bg-[var(--accent-hover)] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
