@@ -68,13 +68,13 @@ async function buildMediaMap(): Promise<Map<string, FigureMedia[]>> {
   return mediaByFigure;
 }
 
-/** 後台用：取得某使用者的所有模型（含未認領的） */
+/** 後台用：取得某使用者的所有模型，新的在前 */
 export async function getAllFigures(userId: string): Promise<Figure[]> {
   const rows = await db
     .select()
     .from(figuresTable)
     .where(eq(figuresTable.userId, userId))
-    .orderBy(asc(figuresTable.createdAt));
+    .orderBy(desc(figuresTable.createdAt), desc(figuresTable.id));
 
   const mediaByFigure = await buildMediaMap();
   return rows.map((row) => mapRow(row, mediaByFigure.get(row.id) ?? []));

@@ -219,7 +219,7 @@ export default function AdminFigureList({
                     <SoldStatusBadge figId={fig.id} soldStatus={fig.soldStatus} cycleAction={cycleSoldStatusAction} />
                   </td>
                   <td className="px-3 py-2.5 whitespace-nowrap">
-                    <div className="flex gap-1 justify-end">
+                    <div className="flex gap-3 justify-end">
                       <Link href={`/admin/figures/${fig.id}/edit`} className="inline-flex items-center justify-center h-7 w-7 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--foreground)]/50 hover:text-[var(--accent)] transition-colors" title="編輯">
                         <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" /></svg>
                       </Link>
@@ -270,11 +270,13 @@ export default function AdminFigureList({
                   </div>
                 )}
               </div>
-              <div className="flex items-center justify-end gap-1 border-t border-[var(--card-border)] px-3 py-2">
-                <Link href={`/admin/figures/${fig.id}/edit`} className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--foreground)]/50 hover:text-[var(--accent)] transition-colors" title="編輯">
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" /></svg>
+              {/* 刪除與編輯放在兩側，手機上才不會誤觸 */}
+              <div className="flex items-center justify-between border-t border-[var(--card-border)] px-2 py-1">
+                <DeleteButton id={fig.id} deleteAction={deleteAction} className="h-11 w-11" />
+                <Link href={`/admin/figures/${fig.id}/edit`} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-md px-4 text-sm font-medium text-[var(--accent)] hover:bg-[var(--foreground)]/5 transition-colors">
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" /></svg>
+                  編輯
                 </Link>
-                <DeleteButton id={fig.id} deleteAction={deleteAction} />
               </div>
             </div>
           ))}
@@ -313,6 +315,11 @@ function SaleMethodBadge({ figId, saleMethod, cycleAction }: { figId: string; sa
 
 function SoldStatusBadge({ figId, soldStatus, cycleAction }: { figId: string; soldStatus: string; cycleAction: (id: string) => Promise<void> }) {
   const [pending, startTransition] = useTransition();
+  const handleClick = () => {
+    // 已售出的下一個狀態是未售出，會清掉成交日期，先確認避免手機誤觸
+    if (soldStatus === "已售出" && !confirm("要改回「未售出」嗎？成交日期會被清除。")) return;
+    startTransition(() => cycleAction(figId));
+  };
   const config = soldStatus === "已售出"
     ? { bg: "bg-red-500/10 text-red-600 dark:text-red-400", icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" }
     : soldStatus === "準備中"
@@ -322,7 +329,7 @@ function SoldStatusBadge({ figId, soldStatus, cycleAction }: { figId: string; so
   return (
     <button
       type="button"
-      onClick={() => startTransition(() => cycleAction(figId))}
+      onClick={handleClick}
       disabled={pending}
       title="點擊切換售出狀態"
       className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium transition-opacity hover:opacity-80 disabled:cursor-wait disabled:opacity-50 ${config.bg}`}
@@ -335,7 +342,7 @@ function SoldStatusBadge({ figId, soldStatus, cycleAction }: { figId: string; so
   );
 }
 
-function DeleteButton({ id, deleteAction }: { id: string; deleteAction: (id: string) => Promise<void> }) {
+function DeleteButton({ id, deleteAction, className = "h-7 w-7" }: { id: string; deleteAction: (id: string) => Promise<void>; className?: string }) {
   const [pending, setPending] = useState(false);
   const handleDelete = async () => {
     if (!confirm("確定要刪除這筆模型資料嗎？")) return;
@@ -347,7 +354,7 @@ function DeleteButton({ id, deleteAction }: { id: string; deleteAction: (id: str
       type="button"
       onClick={handleDelete}
       disabled={pending}
-      className="inline-flex items-center justify-center h-7 w-7 rounded-md hover:bg-red-500/10 text-[var(--foreground)]/50 hover:text-red-500 transition-colors disabled:opacity-50"
+      className={`inline-flex items-center justify-center rounded-md hover:bg-red-500/10 text-[var(--foreground)]/50 hover:text-red-500 transition-colors disabled:opacity-50 ${className}`}
       title="刪除"
     >
       {pending ? <Spinner className="h-3.5 w-3.5" /> : (
