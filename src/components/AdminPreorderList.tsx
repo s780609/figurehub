@@ -20,6 +20,19 @@ type FilterTab = "all" | "unshipped" | "shipped" | "abnormal";
 /** 狀態排序：異常排最前面，提醒處理 */
 const STATUS_ORDER: Record<PreorderStatus, number> = { 異常: 0, 未到貨: 1, 已到貨: 2 };
 
+/**
+ * 發售月份排序：快到貨的在前，沒填（或格式不對）的排最後。
+ * 已到貨的反過來，最近發售的在前。
+ */
+function compareRelease(a: PreorderFigure, b: PreorderFigure): number {
+  const validA = /^\d{4}-\d{2}$/.test(a.releaseDate);
+  const validB = /^\d{4}-\d{2}$/.test(b.releaseDate);
+  if (validA !== validB) return validA ? -1 : 1;
+  if (!validA) return 0;
+  const cmp = a.releaseDate.localeCompare(b.releaseDate);
+  return a.status === "已到貨" && b.status === "已到貨" ? -cmp : cmp;
+}
+
 const PreorderMonthlyChart = dynamic(
   () => import("@/components/PreorderMonthlyChart"),
   { ssr: false }
@@ -82,7 +95,9 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
       else if (sortKey === "store") cmp = a.store.localeCompare(b.store, "zh-Hant");
       else if (sortKey === "platform") cmp = a.platform.localeCompare(b.platform, "zh-Hant");
       else if (sortKey === "status") cmp = STATUS_ORDER[a.status] - STATUS_ORDER[b.status];
-      return sortDir === "asc" ? cmp : -cmp;
+      const directed = sortDir === "asc" ? cmp : -cmp;
+      // 狀態相同時照發售月份排（預設排序即為：未到貨快發售的在前，已到貨在最後）
+      return directed === 0 && sortKey === "status" ? compareRelease(a, b) : directed;
     });
     return arr;
   }, [filteredPreorders, sortKey, sortDir]);
