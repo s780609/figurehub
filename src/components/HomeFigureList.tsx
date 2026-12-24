@@ -210,13 +210,16 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
                   >
                     盒況{fig.boxCondition}
                   </span>
-                  <span
-                    className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
-                      saleMethodColor(fig.saleMethod)
-                    }`}
-                  >
-                    {fig.saleMethod}
-                  </span>
+                  {/* 這裡都已成交，不掛「出售」以免誤會還在賣；競標仍標示 */}
+                  {fig.saleMethod === "競標" && (
+                    <span
+                      className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
+                        saleMethodColor(fig.saleMethod)
+                      }`}
+                    >
+                      {fig.saleMethod}
+                    </span>
+                  )}
                 </div>
                 {fig.description && <CardDescription text={fig.description} />}
                 <div className="mt-2 flex items-center justify-between gap-2">

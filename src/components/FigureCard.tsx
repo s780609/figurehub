@@ -47,13 +47,16 @@ export default function FigureCard({ figure, basePath = "" }: { figure: Figure; 
           <span className="inline-block rounded-full bg-blue-600 px-2 py-0.5 text-xs font-medium text-white">
             {figure.shippingMethod}
           </span>
-          <span
-            className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
-              saleMethodColor(figure.saleMethod)
-            }`}
-          >
-            {figure.saleMethod}
-          </span>
+          {/* 已售出的不掛「出售」，以免誤會還在賣；競標仍標示 */}
+          {(figure.soldStatus !== "已售出" || figure.saleMethod === "競標") && (
+            <span
+              className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
+                saleMethodColor(figure.saleMethod)
+              }`}
+            >
+              {figure.saleMethod}
+            </span>
+          )}
         </div>
         {figure.description && <CardDescription text={figure.description} />}
         <div className="mt-2 flex items-center justify-between">
