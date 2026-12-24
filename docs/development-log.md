@@ -2,6 +2,19 @@
 
 ## 2026-12-24
 
+### feat(mobile): 四個小修（標籤、成交價、預購排序、手機表格）
+
+**變更檔案**
+- `src/components/HomeFigureList.tsx`、`FigureCard.tsx`、`SellerFigureTable.tsx`
+- `src/components/AdminFigureList.tsx`、`AdminPreorderList.tsx`、`StickyNameCell.tsx`
+- `src/lib/tableStyles.ts`
+
+**內容**
+- 已售出的卡片不再顯示「出售」標籤，競標仍標示。
+- 後台模型卡片以成交價為主，定價／起標價改小字並提高對比；表格成交價用強調色。
+- 預購預設排序：異常 → 未到貨（發售月份近的在前，沒填月份的接在後面）→ 已到貨（最近發售的在前）。
+- 手機表格（640px 以下）不再左右捲：首頁留名稱、成交價格、成交日期；賣家頁留名稱、價格、狀態；後台模型留名稱、價格、狀態、編輯；預購留名稱、發售（含狀態）、金額、編輯。刪除與複製在卡片模式。
+
 ### feat(mobile): 聯絡按鈕改為 Messenger
 
 **變更檔案**
