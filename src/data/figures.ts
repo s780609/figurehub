@@ -279,6 +279,44 @@ export async function getSoldFigures(
   };
 }
 
+export interface ForSaleFigure {
+  figure: Figure;
+  sellerSlug: string;
+}
+
+const FOR_SALE_LIMIT = 12;
+
+/** 前台首頁用：最新上架、尚未售出的模型（所有賣家，最多 FOR_SALE_LIMIT 筆） */
+export async function getForSaleFigures(): Promise<ForSaleFigure[]> {
+  const rows = await db
+    .select({ figure: figuresTable, sellerSlug: users.slug })
+    .from(figuresTable)
+    .innerJoin(users, eq(figuresTable.userId, users.id))
+    .where(eq(figuresTable.soldStatus, "未售出"))
+    .orderBy(desc(figuresTable.createdAt), desc(figuresTable.id))
+    .limit(FOR_SALE_LIMIT);
+
+  if (rows.length === 0) return [];
+
+  const media = await db
+    .select()
+    .from(figureMedia)
+    .where(inArray(figureMedia.figureId, rows.map((r) => r.figure.id)))
+    .orderBy(asc(figureMedia.sortOrder));
+
+  const mediaByFigure = new Map<string, FigureMedia[]>();
+  for (const m of media) {
+    const list = mediaByFigure.get(m.figureId) ?? [];
+    list.push({ type: m.type, url: m.url });
+    mediaByFigure.set(m.figureId, list);
+  }
+
+  return rows.map((r) => ({
+    figure: mapRow(r.figure, mediaByFigure.get(r.figure.id) ?? []),
+    sellerSlug: r.sellerSlug,
+  }));
+}
+
 /** Sitemap 用：取得所有模型的 id、slug、建立時間 */
 export async function getAllFiguresForSitemap() {
   const rows = await db
