@@ -209,7 +209,7 @@ export default function AdminFigureList({
                   <td className="px-3 py-2.5 whitespace-nowrap text-[var(--foreground)]/60 text-xs">{fig.boxCondition}</td>
                   <td className="px-3 py-2.5 whitespace-nowrap font-medium">NT${fig.price.toLocaleString()}</td>
                   <td className="px-3 py-2.5 whitespace-nowrap">
-                    {fig.dealPrice != null ? <span className="font-medium">NT${fig.dealPrice.toLocaleString()}</span> : <span className="text-[var(--foreground)]/30">—</span>}
+                    {fig.dealPrice != null ? <span className="font-bold text-[var(--accent)]">NT${fig.dealPrice.toLocaleString()}</span> : <span className="text-[var(--foreground)]/30">—</span>}
                   </td>
                   <td className="px-3 py-2.5 whitespace-nowrap text-xs">{fig.shippingMethod}</td>
                   <td className="px-3 py-2.5 whitespace-nowrap">
@@ -245,9 +245,16 @@ export default function AdminFigureList({
                     <SoldStatusBadge figId={fig.id} soldStatus={fig.soldStatus} cycleAction={cycleSoldStatusAction} />
                   </div>
                   <div className="mb-2 text-lg font-bold text-[var(--accent)]">
-                    NT${fig.price.toLocaleString()}
-                    {fig.dealPrice != null && fig.dealPrice !== fig.price && (
-                      <span className="ml-2 text-sm font-normal text-[var(--foreground)]/40">成交 NT${fig.dealPrice.toLocaleString()}</span>
+                    {/* 有成交價時以成交價為主，原本的價格放小字 */}
+                    {fig.dealPrice != null && fig.dealPrice !== fig.price ? (
+                      <>
+                        成交 NT${fig.dealPrice.toLocaleString()}
+                        <span className="ml-2 inline-block text-sm font-normal text-[var(--foreground)]/70">
+                          {fig.saleMethod === "競標" ? "起標" : "定價"} NT${fig.price.toLocaleString()}
+                        </span>
+                      </>
+                    ) : (
+                      <>NT${fig.price.toLocaleString()}</>
                     )}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
