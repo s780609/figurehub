@@ -2,6 +2,8 @@ import Link from "next/link";
 import { safeJsonLd } from "@/lib/validation";
 import type { Figure } from "@/data/figures";
 import SkeletonImage from "@/components/SkeletonImage";
+import ContactBar from "@/components/ContactBar";
+import { getSellerLineId } from "@/lib/sellerContact";
 import { conditionColor, BOX_COLORS, saleMethodColor, soldStatusColor } from "@/lib/badgeColors";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://figurehub.xyz";
@@ -19,6 +21,9 @@ export default function FigureDetail({ figure, seller, backHref, backLabel }: Pr
   const isNew = figure.condition === "全新未拆";
   const images = figure.media.filter((m) => m.type === "image");
   const videos = figure.media.filter((m) => m.type === "video");
+
+  // 只有還在賣的模型才顯示聯絡列
+  const lineId = figure.soldStatus === "未售出" ? getSellerLineId(slug) : null;
 
   const firstImage = images[0];
   const jsonLd = {
@@ -133,6 +138,15 @@ export default function FigureDetail({ figure, seller, backHref, backLabel }: Pr
           </div>
         )}
       </div>
+
+      {/* 聯絡賣家 */}
+      {lineId && (
+        <ContactBar
+          lineId={lineId}
+          priceLabel={figure.saleMethod === "競標" ? "起標價" : "價格"}
+          price={figure.price}
+        />
+      )}
 
       {/* 說明 */}
       {figure.description && (

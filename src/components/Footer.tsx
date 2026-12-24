@@ -1,3 +1,5 @@
+import { SITE_LINE_ID } from "@/lib/sellerContact";
+
 const groups = [
   {
     name: "PVC、黏土人 2手玩具的新家（徵收附上預算）",
@@ -19,7 +21,7 @@ export default function Footer() {
               <path d="M19.365 9.864c.018 0 .049 0 .018 0C21.101 6.748 24 4.087 24 1.908 24 .855 23.168 0 22.13 0H1.87C.832 0 0 .855 0 1.908c0 2.18 2.899 4.84 4.617 7.956.018.018 0 0 .018 0C1.721 13.076 0 16.578 0 18.092 0 19.145.832 20 1.87 20h20.26c1.038 0 1.87-.855 1.87-1.908 0-1.514-1.721-5.016-4.635-8.228z" />
             </svg>
             <span>
-              LINE ID：<span className="font-medium select-all">huanhuan0506</span>
+              LINE ID：<span className="font-medium select-all">{SITE_LINE_ID}</span>
             </span>
           </div>
           {/* GitHub */}

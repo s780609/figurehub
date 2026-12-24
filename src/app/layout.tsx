@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { auth, signOut } from "@/lib/auth";
 import UserMenu from "@/components/UserMenu";
@@ -16,6 +16,13 @@ export const metadata: Metadata = {
     url: SITE_URL,
     siteName: "FigureHub",
   },
+};
+
+// 延伸到螢幕邊緣，env(safe-area-inset-*) 才有值（詳情頁底部的聯絡列要避開 iPhone 底部橫條）
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default async function RootLayout({

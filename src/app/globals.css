@@ -28,6 +28,16 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: "Microsoft JhengHei", "微軟正黑體", system-ui, -apple-system, sans-serif;
+  /* viewport-fit=cover：橫向時左右避開瀏海 */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* 手機詳情頁有固定在底部的聯絡列（ContactBar）時，頁面底部留出同樣高度，頁尾才不會被蓋住 */
+@media (width < 40rem) {
+  body:has([data-contact-bar]) {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
 }
 
 /* 骨架脈衝動畫 */
