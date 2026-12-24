@@ -8,7 +8,7 @@ import SkeletonImage from "./SkeletonImage";
 import Spinner from "./Spinner";
 import CardDescription from "./CardDescription";
 import ClampText from "./ClampText";
-import { PUBLIC_NAME_COL } from "@/lib/tableStyles";
+import { DESKTOP_COL, PUBLIC_NAME_COL } from "@/lib/tableStyles";
 import ViewToggle from "./ViewToggle";
 import ViewRoot from "./ViewRoot";
 import { useViewMode, showView } from "@/lib/useViewMode";
@@ -97,14 +97,14 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
       {/* 表格模式 */}
       {showView(view, "table") && (
         <div data-view-pane="table" className="overflow-x-auto rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)]">
-          <table className="w-full text-left text-base">
+          <table className="w-full text-left text-sm sm:text-base">
             <thead className="border-b border-[var(--card-border)] text-sm text-[var(--foreground)]/60">
               <tr>
                 {/* 名稱欄固定在左側：手機水平捲動時仍看得到名稱 */}
                 <th className={`${PUBLIC_NAME_COL} font-medium`}>模型名稱</th>
-                <th className="whitespace-nowrap px-4 py-3 font-medium">狀況</th>
-                <th className="whitespace-nowrap px-4 py-3 font-medium">銷售方式</th>
-                <th className="whitespace-nowrap px-4 py-3 text-right font-medium">
+                <th className={`${DESKTOP_COL} whitespace-nowrap px-4 py-3 font-medium`}>狀況</th>
+                <th className={`${DESKTOP_COL} whitespace-nowrap px-4 py-3 font-medium`}>銷售方式</th>
+                <th className="whitespace-nowrap px-2 py-3 text-right sm:px-4 font-medium">
                   <button
                     type="button"
                     onClick={togglePriceSort}
@@ -113,8 +113,8 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
                     成交價格{sortIndicator}
                   </button>
                 </th>
-                <th className="whitespace-nowrap px-4 py-3 font-medium">成交日期</th>
-                <th className="whitespace-nowrap px-4 py-3 font-medium">賣家</th>
+                <th className="whitespace-nowrap px-2 py-3 font-medium sm:px-4">成交日期</th>
+                <th className={`${DESKTOP_COL} whitespace-nowrap px-4 py-3 font-medium`}>賣家</th>
               </tr>
             </thead>
             <tbody>
@@ -133,7 +133,7 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
                     {/* 說明：最多兩行；限制寬度，避免長說明把自動寬度的名稱欄撐寬 */}
                     {fig.description && <CardDescription text={fig.description} className="mt-1 max-w-[360px]" />}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3">
+                  <td className={`${DESKTOP_COL} whitespace-nowrap px-4 py-3`}>
                     <span
                       className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
                         conditionColor(fig.condition)
@@ -142,7 +142,7 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
                       {fig.condition}
                     </span>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3">
+                  <td className={`${DESKTOP_COL} whitespace-nowrap px-4 py-3`}>
                     <span
                       className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white ${
                         saleMethodColor(fig.saleMethod)
@@ -151,11 +151,11 @@ export default function HomeFigureList({ initialItems, initialHasMore }: Props) 
                       {fig.saleMethod}
                     </span>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right font-bold text-[var(--accent)]">
+                  <td className="whitespace-nowrap px-2 py-3 text-right sm:px-4 font-bold text-[var(--accent)]">
                     NT${(fig.dealPrice ?? fig.price).toLocaleString()}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3">{fig.dealDate?.replace(/-/g, "/") ?? "—"}</td>
-                  <td className="whitespace-nowrap px-4 py-3">
+                  <td className="whitespace-nowrap px-2 py-3 text-xs sm:px-4 sm:text-base">{fig.dealDate?.replace(/-/g, "/") ?? "—"}</td>
+                  <td className={`${DESKTOP_COL} whitespace-nowrap px-4 py-3`}>
                     <Link
                       href={`/u/${fig.sellerSlug}`}
                       className="text-[var(--accent)] hover:underline"

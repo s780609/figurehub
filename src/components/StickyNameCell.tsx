@@ -42,7 +42,7 @@ export default function StickyNameCell({ name, odd, note, noteLabel = "備註" }
   };
 
   return (
-    <td className={`sticky left-0 z-10 px-3 py-2.5 font-medium ${NAME_COL_WIDTH} ${STICKY_COL_SHADOW} ${odd ? BG_ODD : BG_EVEN} ${BG_HOVER}`}>
+    <td className={`sticky left-0 z-10 px-2 py-2.5 sm:px-3 font-medium ${NAME_COL_WIDTH} ${STICKY_COL_SHADOW} ${odd ? BG_ODD : BG_EVEN} ${BG_HOVER}`}>
       <div className="flex items-start gap-1.5">
         <span
           ref={textRef}

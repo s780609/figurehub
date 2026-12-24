@@ -8,7 +8,7 @@ import type { PreorderStatus } from "@/lib/preorderStatus";
 import Spinner from "./Spinner";
 import NoteText from "./NoteText";
 import StickyNameCell from "./StickyNameCell";
-import { NAME_COL_WIDTH, STICKY_COL_SHADOW } from "@/lib/tableStyles";
+import { DESKTOP_COL, NAME_COL_WIDTH, STICKY_COL_SHADOW } from "@/lib/tableStyles";
 import ViewToggle from "./ViewToggle";
 import ViewRoot from "./ViewRoot";
 import { useViewMode, showView } from "@/lib/useViewMode";
@@ -253,66 +253,73 @@ export default function AdminPreorderList({ preorders, deleteAction, toggleArriv
       {/* 表格模式 */}
       {showView(view, "table") && sortedPreorders.length > 0 && (
         <div data-view-pane="table" className="overflow-x-auto rounded-lg border border-[var(--card-border)]">
-          <table className="min-w-[700px] w-full text-left text-sm">
+          <table className="w-full sm:min-w-[700px] text-left text-sm">
             <thead className="border-b border-[var(--card-border)] bg-[var(--card-bg)]">
               <tr>
-                <th className={`sticky left-0 z-20 bg-[var(--card-bg)] px-3 py-2.5 font-medium ${NAME_COL_WIDTH} ${STICKY_COL_SHADOW}`}>
+                <th className={`sticky left-0 z-20 bg-[var(--card-bg)] px-2 py-2.5 font-medium sm:px-3 ${NAME_COL_WIDTH} ${STICKY_COL_SHADOW}`}>
                   <button type="button" onClick={() => handleSort("name")} className="flex items-center hover:text-[var(--accent)] transition-colors cursor-pointer">
                     名稱{sortIndicator("name")}
                   </button>
                 </th>
-                <th className="px-3 py-2.5 font-medium whitespace-nowrap">
+                <th className="px-1.5 py-2.5 font-medium whitespace-nowrap sm:px-3">
                   <button type="button" onClick={() => handleSort("releaseDate")} className="flex items-center hover:text-[var(--accent)] transition-colors cursor-pointer">
-                    發售日期{sortIndicator("releaseDate")}
+                    發售<span className="hidden sm:inline">日期</span>{sortIndicator("releaseDate")}
                   </button>
                 </th>
-                <th className="px-3 py-2.5 font-medium whitespace-nowrap">
+                <th className="px-1.5 py-2.5 font-medium whitespace-nowrap sm:px-3">
                   <button type="button" onClick={() => handleSort("price")} className="flex items-center hover:text-[var(--accent)] transition-colors cursor-pointer">
                     金額{sortIndicator("price")}
                   </button>
                 </th>
-                <th className="px-3 py-2.5 font-medium whitespace-nowrap">
+                <th className={`${DESKTOP_COL} px-3 py-2.5 font-medium whitespace-nowrap`}>
                   <button type="button" onClick={() => handleSort("store")} className="flex items-center hover:text-[var(--accent)] transition-colors cursor-pointer">
                     店家{sortIndicator("store")}
                   </button>
                 </th>
-                <th className="px-3 py-2.5 font-medium whitespace-nowrap">
+                <th className={`${DESKTOP_COL} px-3 py-2.5 font-medium whitespace-nowrap`}>
                   <button type="button" onClick={() => handleSort("platform")} className="flex items-center hover:text-[var(--accent)] transition-colors cursor-pointer">
                     平台{sortIndicator("platform")}
                   </button>
                 </th>
-                <th className="px-3 py-2.5 font-medium whitespace-nowrap">
+                <th className={`${DESKTOP_COL} px-3 py-2.5 font-medium whitespace-nowrap`}>
                   <button type="button" onClick={() => handleSort("status")} className="flex items-center hover:text-[var(--accent)] transition-colors cursor-pointer">
                     狀態{sortIndicator("status")}
                   </button>
                 </th>
-                <th className="px-3 py-2.5 font-medium whitespace-nowrap text-right">操作</th>
+                <th className="px-1.5 py-2.5 font-medium whitespace-nowrap text-right sm:px-3">操作</th>
               </tr>
             </thead>
             <tbody>
               {sortedPreorders.map((p, i) => (
                 <tr key={p.id} className={`group border-b border-[var(--card-border)] last:border-0 hover:bg-[var(--card-bg)]/50 ${i % 2 === 1 ? "bg-[var(--card-bg)]/30" : ""}`}>
                   <StickyNameCell name={p.name} odd={i % 2 === 1} note={p.note} />
-                  <td className="px-3 py-2.5 whitespace-nowrap text-[var(--foreground)]/60 text-xs">{p.releaseDate}</td>
-                  <td className="px-3 py-2.5 whitespace-nowrap font-medium">NT${p.price.toLocaleString()}</td>
-                  <td className="px-3 py-2.5 whitespace-nowrap">
+                  <td className="px-1.5 py-2.5 whitespace-nowrap text-[var(--foreground)]/60 text-xs sm:px-3">
+                    {p.releaseDate}
+                    {/* 手機沒有狀態欄，狀態顯示在日期下方 */}
+                    <span className={`mt-0.5 block w-fit rounded-full px-1.5 font-medium sm:hidden ${STATUS_STYLE[p.status].className}`}>{p.status}</span>
+                  </td>
+                  <td className="px-1.5 py-2.5 whitespace-nowrap font-medium sm:px-3">NT${p.price.toLocaleString()}</td>
+                  <td className={`${DESKTOP_COL} px-3 py-2.5 whitespace-nowrap`}>
                     <span className="rounded-full border border-[var(--card-border)] px-2 py-0.5 text-xs">{p.store}</span>
                   </td>
-                  <td className="px-3 py-2.5 whitespace-nowrap">
+                  <td className={`${DESKTOP_COL} px-3 py-2.5 whitespace-nowrap`}>
                     <span className="rounded-full border border-[var(--card-border)] px-2 py-0.5 text-xs">{p.platform}</span>
                   </td>
-                  <td className="px-3 py-2.5 whitespace-nowrap">
+                  <td className={`${DESKTOP_COL} px-3 py-2.5 whitespace-nowrap`}>
                     <StatusToggle id={p.id} status={p.status} toggleAction={toggleArrivedAction} />
                   </td>
-                  <td className="px-3 py-2.5 whitespace-nowrap">
+                  <td className="px-1.5 py-2.5 whitespace-nowrap sm:px-3">
                     <div className="flex gap-1 justify-end">
                       <Link href={`/admin/preorders/${p.id}/edit`} className="inline-flex items-center justify-center h-7 w-7 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--foreground)]/50 hover:text-[var(--accent)] transition-colors" title="編輯">
                         <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" /></svg>
                       </Link>
-                      <Link href={`/admin/figures/new?fromPreorder=${p.id}`} className="inline-flex items-center justify-center h-7 w-7 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--foreground)]/50 hover:text-emerald-500 transition-colors" title="複製到模型列表">
+                      {/* 手機在卡片模式複製與刪除，表格只留編輯 */}
+                      <Link href={`/admin/figures/new?fromPreorder=${p.id}`} className="hidden sm:inline-flex items-center justify-center h-7 w-7 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--foreground)]/50 hover:text-emerald-500 transition-colors" title="複製到模型列表">
                         <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" /></svg>
                       </Link>
-                      <DeleteButton id={p.id} deleteAction={deleteAction} />
+                      <span className="hidden sm:inline-flex">
+                        <DeleteButton id={p.id} deleteAction={deleteAction} />
+                      </span>
                     </div>
                   </td>
                 </tr>

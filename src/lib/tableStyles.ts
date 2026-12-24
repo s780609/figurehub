@@ -3,11 +3,14 @@
 /** 固定欄位右側分隔線（table 為 border-collapse，用 box-shadow 才會跟著固定欄位走） */
 export const STICKY_COL_SHADOW = "shadow-[inset_-1px_0_0_var(--card-border)]";
 
-/** 名稱欄手機寬度（所有表格一致）：收窄，避免固定欄位吃掉太多畫面 */
-const NAME_COL_MOBILE_WIDTH = "w-[160px] min-w-[160px] max-w-[160px]";
+/** 名稱欄手機寬度（所有表格一致）：手機只留重要欄位，名稱用掉剩下的寬度，表格不用左右捲 */
+const NAME_COL_MOBILE_WIDTH = "w-full min-w-[110px]";
 
-/** 後台表格名稱欄寬度：手機 160px，桌面固定 240px */
+/** 手機隱藏、640px 以上才顯示的欄位 */
+export const DESKTOP_COL = "hidden sm:table-cell";
+
+/** 後台表格名稱欄寬度：手機自動，桌面固定 240px */
 export const NAME_COL_WIDTH = `${NAME_COL_MOBILE_WIDTH} sm:w-[240px] sm:min-w-[240px] sm:max-w-[240px]`;
 
-/** 公開表格（首頁、賣家頁）的名稱欄：固定在左側，手機 160px，桌面自動寬度 */
-export const PUBLIC_NAME_COL = `sticky left-0 z-10 ${NAME_COL_MOBILE_WIDTH} sm:w-auto sm:min-w-[240px] sm:max-w-none bg-[var(--card-bg)] px-4 py-3 ${STICKY_COL_SHADOW}`;
+/** 公開表格（首頁、賣家頁）的名稱欄：固定在左側，手機用剩餘寬度，桌面自動寬度 */
+export const PUBLIC_NAME_COL = `sticky left-0 z-10 ${NAME_COL_MOBILE_WIDTH} sm:w-auto sm:min-w-[240px] bg-[var(--card-bg)] px-3 py-3 sm:px-4 ${STICKY_COL_SHADOW}`;

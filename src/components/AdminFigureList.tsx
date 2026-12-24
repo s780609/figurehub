@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { Figure } from "@/data/figures";
 import Spinner from "./Spinner";
 import StickyNameCell from "./StickyNameCell";
-import { NAME_COL_WIDTH, STICKY_COL_SHADOW } from "@/lib/tableStyles";
+import { DESKTOP_COL, NAME_COL_WIDTH, STICKY_COL_SHADOW } from "@/lib/tableStyles";
 import NoteText from "./NoteText";
 import ViewToggle from "./ViewToggle";
 import ViewRoot from "./ViewRoot";
@@ -155,75 +155,84 @@ export default function AdminFigureList({
       {/* 表格模式 */}
       {showView(view, "table") && sortedFigures.length > 0 && (
         <div data-view-pane="table" className="overflow-x-auto rounded-lg border border-[var(--card-border)]">
-          <table className="min-w-[800px] w-full text-left text-sm">
+          <table className="w-full sm:min-w-[800px] text-left text-sm">
             <thead className="border-b border-[var(--card-border)] bg-[var(--card-bg)]">
               <tr>
-                <th className={`sticky left-0 z-20 bg-[var(--card-bg)] px-3 py-2.5 font-medium ${NAME_COL_WIDTH} ${STICKY_COL_SHADOW}`}>
+                <th className={`sticky left-0 z-20 bg-[var(--card-bg)] px-2 py-2.5 font-medium sm:px-3 ${NAME_COL_WIDTH} ${STICKY_COL_SHADOW}`}>
                   <button type="button" onClick={() => handleSort("name")} className="flex items-center hover:text-[var(--accent)] transition-colors cursor-pointer">
                     名稱{sortIndicator("name")}
                   </button>
                 </th>
-                <th className="px-3 py-2.5 font-medium whitespace-nowrap">
+                <th className={`${DESKTOP_COL} px-3 py-2.5 font-medium whitespace-nowrap`}>
                   <button type="button" onClick={() => handleSort("condition")} className="flex items-center hover:text-[var(--accent)] transition-colors cursor-pointer">
                     品項{sortIndicator("condition")}
                   </button>
                 </th>
-                <th className="px-3 py-2.5 font-medium whitespace-nowrap">
+                <th className={`${DESKTOP_COL} px-3 py-2.5 font-medium whitespace-nowrap`}>
                   <button type="button" onClick={() => handleSort("boxCondition")} className="flex items-center hover:text-[var(--accent)] transition-colors cursor-pointer">
                     盒況{sortIndicator("boxCondition")}
                   </button>
                 </th>
-                <th className="px-3 py-2.5 font-medium whitespace-nowrap">
+                <th className="px-1.5 py-2.5 font-medium whitespace-nowrap sm:px-3">
                   <button type="button" onClick={() => handleSort("price")} className="flex items-center hover:text-[var(--accent)] transition-colors cursor-pointer">
                     價格{sortIndicator("price")}
                   </button>
                 </th>
-                <th className="px-3 py-2.5 font-medium whitespace-nowrap">
+                <th className={`${DESKTOP_COL} px-3 py-2.5 font-medium whitespace-nowrap`}>
                   <button type="button" onClick={() => handleSort("dealPrice")} className="flex items-center hover:text-[var(--accent)] transition-colors cursor-pointer">
                     成交價{sortIndicator("dealPrice")}
                   </button>
                 </th>
-                <th className="px-3 py-2.5 font-medium whitespace-nowrap">
+                <th className={`${DESKTOP_COL} px-3 py-2.5 font-medium whitespace-nowrap`}>
                   <button type="button" onClick={() => handleSort("shippingMethod")} className="flex items-center hover:text-[var(--accent)] transition-colors cursor-pointer">
                     交易{sortIndicator("shippingMethod")}
                   </button>
                 </th>
-                <th className="px-3 py-2.5 font-medium whitespace-nowrap">
+                <th className={`${DESKTOP_COL} px-3 py-2.5 font-medium whitespace-nowrap`}>
                   <button type="button" onClick={() => handleSort("saleMethod")} className="flex items-center hover:text-[var(--accent)] transition-colors cursor-pointer">
                     銷售{sortIndicator("saleMethod")}
                   </button>
                 </th>
-                <th className="px-3 py-2.5 font-medium whitespace-nowrap">
+                <th className="px-1.5 py-2.5 font-medium whitespace-nowrap sm:px-3">
                   <button type="button" onClick={() => handleSort("soldStatus")} className="flex items-center hover:text-[var(--accent)] transition-colors cursor-pointer">
                     狀態{sortIndicator("soldStatus")}
                   </button>
                 </th>
-                <th className="px-3 py-2.5 font-medium whitespace-nowrap text-right">操作</th>
+                <th className="px-1.5 py-2.5 font-medium whitespace-nowrap text-right sm:px-3">操作</th>
               </tr>
             </thead>
             <tbody>
               {sortedFigures.map((fig, i) => (
                 <tr key={fig.id} className={`group border-b border-[var(--card-border)] last:border-0 hover:bg-[var(--card-bg)]/50 ${i % 2 === 1 ? "bg-[var(--card-bg)]/30" : ""}`}>
                   <StickyNameCell name={fig.name} odd={i % 2 === 1} note={fig.description} noteLabel="說明" />
-                  <td className="px-3 py-2.5 whitespace-nowrap"><ConditionBadge condition={fig.condition} /></td>
-                  <td className="px-3 py-2.5 whitespace-nowrap text-[var(--foreground)]/60 text-xs">{fig.boxCondition}</td>
-                  <td className="px-3 py-2.5 whitespace-nowrap font-medium">NT${fig.price.toLocaleString()}</td>
-                  <td className="px-3 py-2.5 whitespace-nowrap">
+                  <td className={`${DESKTOP_COL} px-3 py-2.5 whitespace-nowrap`}><ConditionBadge condition={fig.condition} /></td>
+                  <td className={`${DESKTOP_COL} px-3 py-2.5 whitespace-nowrap text-[var(--foreground)]/60 text-xs`}>{fig.boxCondition}</td>
+                  <td className="px-1.5 py-2.5 whitespace-nowrap font-medium sm:px-3">
+                    NT${fig.price.toLocaleString()}
+                    {/* 手機沒有成交價欄，成交價不同時顯示在價格下方 */}
+                    {fig.dealPrice != null && fig.dealPrice !== fig.price && (
+                      <span className="block text-xs font-bold text-[var(--accent)] sm:hidden">成交 {fig.dealPrice.toLocaleString()}</span>
+                    )}
+                  </td>
+                  <td className={`${DESKTOP_COL} px-3 py-2.5 whitespace-nowrap`}>
                     {fig.dealPrice != null ? <span className="font-bold text-[var(--accent)]">NT${fig.dealPrice.toLocaleString()}</span> : <span className="text-[var(--foreground)]/30">—</span>}
                   </td>
-                  <td className="px-3 py-2.5 whitespace-nowrap text-xs">{fig.shippingMethod}</td>
-                  <td className="px-3 py-2.5 whitespace-nowrap">
+                  <td className={`${DESKTOP_COL} px-3 py-2.5 whitespace-nowrap text-xs`}>{fig.shippingMethod}</td>
+                  <td className={`${DESKTOP_COL} px-3 py-2.5 whitespace-nowrap`}>
                     <SaleMethodBadge figId={fig.id} saleMethod={fig.saleMethod} cycleAction={cycleSaleMethodAction} />
                   </td>
-                  <td className="px-3 py-2.5 whitespace-nowrap">
+                  <td className="px-1.5 py-2.5 whitespace-nowrap sm:px-3">
                     <SoldStatusBadge figId={fig.id} soldStatus={fig.soldStatus} cycleAction={cycleSoldStatusAction} />
                   </td>
-                  <td className="px-3 py-2.5 whitespace-nowrap">
+                  <td className="px-1.5 py-2.5 whitespace-nowrap sm:px-3">
                     <div className="flex gap-3 justify-end">
                       <Link href={`/admin/figures/${fig.id}/edit`} className="inline-flex items-center justify-center h-7 w-7 rounded-md hover:bg-[var(--foreground)]/5 text-[var(--foreground)]/50 hover:text-[var(--accent)] transition-colors" title="編輯">
                         <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" /></svg>
                       </Link>
-                      <DeleteButton id={fig.id} deleteAction={deleteAction} />
+                      {/* 手機在卡片模式刪除，表格只留編輯 */}
+                      <span className="hidden sm:inline-flex">
+                        <DeleteButton id={fig.id} deleteAction={deleteAction} />
+                      </span>
                     </div>
                   </td>
                 </tr>
