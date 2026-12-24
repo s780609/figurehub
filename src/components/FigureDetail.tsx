@@ -3,7 +3,7 @@ import { safeJsonLd } from "@/lib/validation";
 import type { Figure } from "@/data/figures";
 import PhotoGallery from "@/components/PhotoGallery";
 import ContactBar from "@/components/ContactBar";
-import { getSellerLineId } from "@/lib/sellerContact";
+import { getSellerMessengerUrl } from "@/lib/sellerContact";
 import { conditionColor, BOX_COLORS, saleMethodColor, soldStatusColor } from "@/lib/badgeColors";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://figurehub.xyz";
@@ -23,7 +23,7 @@ export default function FigureDetail({ figure, seller, backHref, backLabel }: Pr
   const videos = figure.media.filter((m) => m.type === "video");
 
   // 只有還在賣的模型才顯示聯絡列
-  const lineId = figure.soldStatus === "未售出" ? getSellerLineId(slug) : null;
+  const messengerUrl = figure.soldStatus === "未售出" ? getSellerMessengerUrl(slug) : null;
 
   const firstImage = images[0];
   const jsonLd = {
@@ -140,9 +140,9 @@ export default function FigureDetail({ figure, seller, backHref, backLabel }: Pr
       </div>
 
       {/* 聯絡賣家 */}
-      {lineId && (
+      {messengerUrl && (
         <ContactBar
-          lineId={lineId}
+          messengerUrl={messengerUrl}
           priceLabel={figure.saleMethod === "競標" ? "起標價" : "價格"}
           price={figure.price}
         />

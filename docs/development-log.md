@@ -2,6 +2,15 @@
 
 ## 2026-12-24
 
+### feat(mobile): 聯絡按鈕改為 Messenger
+
+**變更檔案**
+- `src/lib/sellerContact.ts`、`src/components/ContactBar.tsx`、`src/components/FigureDetail.tsx`
+
+**內容**
+- 詳情頁聯絡列的「LINE 詢問」與「複製 ID」改為單一「Messenger 詢問」，連到 `https://m.me/<Facebook ID>`。
+- 仍以賣場 slug 對應賣家（`SELLER_FACEBOOK_IDS`），沒設定的賣家不顯示聯絡列。頁尾的 LINE ID 保留。
+
 ### feat(mobile): 手機版體驗改善
 
 **變更檔案**
