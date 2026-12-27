@@ -37,13 +37,22 @@ const db = drizzle(neon(url));
 
 const OUT_DIR = "exports";
 
+/**
+ * 開頭是 = + - @（含全形）或 Tab、換行的文字，Excel 可能當成公式執行。
+ * 名稱、說明等欄位任何登入者都能填寫，所以前面加上單引號，讓 Excel 當成純文字。
+ */
+function neutralizeFormula(s: string): string {
+  return /^[=+\-@＝＋－＠\t\r\n]/.test(s) ? `'${s}` : s;
+}
+
 /** 將陣列轉成 CSV 字串（含表頭，逗號/引號/換行自動跳脫） */
 function toCsv(rows: Record<string, unknown>[]): string {
   if (rows.length === 0) return "";
   const headers = Object.keys(rows[0]);
   const escape = (v: unknown): string => {
     if (v === null || v === undefined) return "";
-    const s = v instanceof Date ? v.toISOString() : String(v);
+    const s =
+      v instanceof Date ? v.toISOString() : typeof v === "string" ? neutralizeFormula(v) : String(v);
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const lines = [headers.join(",")];
