@@ -1,90 +1,77 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { extractFileId, toImageUrl } from "@/lib/gdrive";
+import { extractFileId, toImageUrl, toThumbUrl, toVideoPageUrl } from "@/lib/gdrive";
 
 interface Props {
   url: string;
   title: string;
 }
 
-const BOX_CLASS = "block max-h-[75svh] w-full rounded-lg border border-[var(--card-border)] bg-black";
+const BOX_CLASS =
+  "relative flex max-h-[75svh] w-full items-center justify-center overflow-hidden rounded-lg border border-[var(--card-border)] bg-neutral-900 text-white";
+
+type Still = "loading" | "portrait" | "landscape" | "failed";
 
 /**
- * 詳情頁影片：用瀏覽器內建播放器播放，預設靜音、在頁面內播放。
- * Google Drive 的嵌入播放器無法從外部設定靜音，控制列在手機上也會蓋住畫面，所以只當備援。
+ * 詳情頁影片：只顯示截圖與播放鈕，點了另開 Google 雲端硬碟的影片頁。
+ * 影片不在站內播放，所以不需要 API Key，也不會用到網站的傳輸流量。
  */
 export default function FigureVideo({ url, title }: Props) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [started, setStarted] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [landscape, setLandscape] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+  // 多數是手機拍的直式影片，截圖載入前先用直式的框
+  const [still, setStill] = useState<Still>("loading");
   const fileId = extractFileId(url);
-  const poster = fileId ? toImageUrl(fileId) : null;
-  const boxClass = `${BOX_CLASS} ${landscape ? "aspect-video" : "aspect-[9/16]"}`;
 
-  // 影片點了才下載，所以先由預覽圖判斷直式或橫式（多數是手機拍的直式）
+  const measure = (img: HTMLImageElement) => {
+    if (img.naturalWidth === 0) setStill("failed");
+    else setStill(img.naturalWidth > img.naturalHeight ? "landscape" : "portrait");
+  };
+
+  // 截圖可能在 React 接手前就載入完成或失敗，這時 onLoad / onError 不會再觸發，掛載後補檢查一次
   useEffect(() => {
-    if (!poster) return;
-    const img = new Image();
-    img.onload = () => setLandscape(img.naturalWidth > img.naturalHeight);
-    img.src = poster;
-    return () => {
-      img.onload = null;
-    };
-  }, [poster]);
+    if (imgRef.current?.complete) measure(imgRef.current);
+  }, []);
 
-  if (!fileId || !poster || failed) {
+  // 登記的網址讀不出檔案 ID：不連到來路不明的網址，只顯示說明
+  if (!fileId) {
     return (
-      <iframe
-        src={url}
-        title={title}
-        className={boxClass}
-        allow="autoplay; fullscreen"
-        allowFullScreen
-      />
+      <div className={`${BOX_CLASS} aspect-video px-4 text-center text-base`}>
+        這支影片的連結無法開啟
+      </div>
     );
   }
 
-  const handleStart = () => {
-    setStarted(true);
-    // 播放失敗由 onError 切換到備援，這裡不用另外處理
-    videoRef.current?.play().catch(() => {});
-  };
+  const wide = still === "landscape" || still === "failed";
 
   return (
-    <div className="relative">
-      <video
-        ref={videoRef}
-        src={`/api/drive/video/${fileId}`}
-        poster={poster}
-        aria-label={title}
-        className={`${boxClass} object-contain`}
-        controls={started}
-        muted
-        playsInline
-        // 點了才下載，避免一開頁就載入幾十 MB
-        preload="none"
-        onError={() => setFailed(true)}
-        onLoadedMetadata={(e) => {
-          // 瀏覽器不支援影片編碼（iPhone 的 HEVC）時可能只播聲音、沒有畫面，也改用備援
-          if (e.currentTarget.videoWidth === 0) setFailed(true);
-        }}
-      />
-      {!started && (
-        <button
-          type="button"
-          onClick={handleStart}
-          aria-label={`播放${title}`}
-          className="absolute inset-0 flex cursor-pointer items-center justify-center rounded-lg"
-        >
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black/70 text-white">
-            <svg className="ml-1 h-8 w-8" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </span>
-        </button>
+    <a
+      // 網址只用檔案 ID 組成，不直接使用登記的網址（任何登入者都能填寫）
+      href={toVideoPageUrl(fileId)}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`在 Google 雲端硬碟播放${title}（另開分頁）`}
+      className={`${BOX_CLASS} ${wide ? "aspect-video" : "aspect-[9/16]"}`}
+    >
+      {still !== "failed" && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          ref={imgRef}
+          src={toThumbUrl(toImageUrl(fileId), 1200)}
+          alt=""
+          onLoad={(e) => measure(e.currentTarget)}
+          onError={() => setStill("failed")}
+          className="absolute inset-0 h-full w-full object-contain"
+        />
       )}
-    </div>
+      <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-black/70 ring-2 ring-white/80">
+        <svg className="ml-1 h-8 w-8" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+      </span>
+      <span className="absolute inset-x-0 bottom-0 bg-black/70 px-3 py-2 text-center text-sm font-medium">
+        在 Google 雲端硬碟播放 ↗
+      </span>
+    </a>
   );
 }

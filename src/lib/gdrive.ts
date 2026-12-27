@@ -45,10 +45,10 @@ export function toThumbUrl(url: string, width = 400): string {
 }
 
 /**
- * Google Drive 影片嵌入 URL（透過 preview endpoint，配合 iframe 使用）
+ * Google Drive 影片頁網址（另開分頁觀看用）
  */
-export function toVideoEmbedUrl(fileId: string): string {
-  return `https://drive.google.com/file/d/${fileId}/preview`;
+export function toVideoPageUrl(fileId: string): string {
+  return `https://drive.google.com/file/d/${fileId}/view`;
 }
 
 /**
