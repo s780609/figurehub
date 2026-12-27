@@ -2,6 +2,21 @@
 
 ## 2026-12-27
 
+### security: 影片轉送路徑與公開頁資料修正
+
+**變更檔案**
+- `src/app/api/drive/video/[fileId]/route.ts`
+- `src/lib/videoBudget.ts`（新增）
+- `next.config.ts`
+- `src/data/figures.ts`、`src/components/FigureList.tsx`
+
+**內容**
+- 影片轉送只放行影片類型（mp4、quicktime、avi、webm、mkv），其他一律回 415，不再照抄 Drive 回傳的類型；開放任何人登入，登記的檔案內容不可信任。這個路徑另外設定 `default-src 'none'; sandbox` 的 CSP 與 `Cross-Origin-Resource-Policy: same-origin`（其他網站不能嵌入）。
+- 影片維持不用登入就能看。沒指定結尾的請求每次最多回傳 8 MB，瀏覽器會自動接著要下一段；有指定結尾的範圍（iPhone）原樣轉送，因為縮短可能無法播放。
+- 每個伺服器執行個體每 24 小時最多轉送 2 GB，用完回 429，前台自動改用 Google Drive 播放器。計數在記憶體裡，重新部署或閒置回收會歸零。
+- Vercel 防火牆限流（在 Vercel 後台，不在程式裡）：同一 IP 每 10 分鐘最多 300 次影片請求。
+- 賣場頁與首頁不再把 `driveFolderUrl`、`userId` 傳給瀏覽器（原本會出現在網頁原始碼）。公開頁改用 `PublicFigure`，後台編輯仍有資料夾連結。
+
 ### fix(figure): 影片預設靜音，手機點了看得到完整畫面
 
 **變更檔案**
