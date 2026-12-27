@@ -10,6 +10,7 @@ const csp = [
   "connect-src 'self' https://vercel.live https://va.vercel-scripts.com",
   "frame-src 'self' https://drive.google.com https://vercel.live",
   "font-src 'self' data:",
+  "media-src 'self' https://drive.google.com https://drive.usercontent.google.com",
   "img-src 'self' data: https: blob:",
   // 禁止 <object>/<embed> 等外掛內容
   "object-src 'none'",
