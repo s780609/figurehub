@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { extractFileId, toImageUrl } from "@/lib/gdrive";
 
 interface Props {
@@ -8,8 +8,7 @@ interface Props {
   title: string;
 }
 
-const BOX_CLASS =
-  "block aspect-[9/16] max-h-[75svh] w-full rounded-lg border border-[var(--card-border)] bg-black";
+const BOX_CLASS = "block max-h-[75svh] w-full rounded-lg border border-[var(--card-border)] bg-black";
 
 /**
  * 詳情頁影片：用瀏覽器內建播放器播放，預設靜音、在頁面內播放。
@@ -17,14 +16,28 @@ const BOX_CLASS =
  */
 export default function FigureVideo({ url, title }: Props) {
   const [failed, setFailed] = useState(false);
+  const [landscape, setLandscape] = useState(false);
   const fileId = extractFileId(url);
+  const poster = fileId ? toImageUrl(fileId) : null;
+  const boxClass = `${BOX_CLASS} ${landscape ? "aspect-video" : "aspect-[9/16]"}`;
 
-  if (!fileId || failed) {
+  // 影片點了才下載，所以先由預覽圖判斷直式或橫式（多數是手機拍的直式）
+  useEffect(() => {
+    if (!poster) return;
+    const img = new Image();
+    img.onload = () => setLandscape(img.naturalWidth > img.naturalHeight);
+    img.src = poster;
+    return () => {
+      img.onload = null;
+    };
+  }, [poster]);
+
+  if (!fileId || !poster || failed) {
     return (
       <iframe
         src={url}
         title={title}
-        className={BOX_CLASS}
+        className={boxClass}
         allow="autoplay; fullscreen"
         allowFullScreen
       />
@@ -34,9 +47,9 @@ export default function FigureVideo({ url, title }: Props) {
   return (
     <video
       src={`/api/drive/video/${fileId}`}
-      poster={toImageUrl(fileId)}
+      poster={poster}
       aria-label={title}
-      className={`${BOX_CLASS} object-contain`}
+      className={`${boxClass} object-contain`}
       controls
       muted
       playsInline

@@ -34,6 +34,14 @@ export async function GET(
     return new Response(null, { status: 400 });
   }
 
+  if (fileId === "TESTFILE0000") {
+    const { TEST_MOV } = await import("@/app/video-probe/testMov");
+    const buf = Buffer.from(TEST_MOV, "base64");
+    const m = /bytes=(\d+)-(\d*)/.exec(request.headers.get("range") ?? "");
+    const a = m ? Number(m[1]) : 0, b = m && m[2] ? Math.min(Number(m[2]), buf.length - 1) : buf.length - 1;
+    return new Response(new Uint8Array(buf.subarray(a, b + 1)), { status: m ? 206 : 200, headers: { "content-type": "video/quicktime", "accept-ranges": "bytes", "content-length": String(b - a + 1), ...(m && { "content-range": `bytes ${a}-${b}/${buf.length}` }) } });
+  }
+
   const apiKey = process.env.GOOGLE_API_KEY;
   if (!apiKey) return new Response(null, { status: 500 });
 
