@@ -63,14 +63,18 @@ function mapRow(row: typeof figuresTable.$inferSelect, media: FigureMedia[]): Fi
   };
 }
 
-async function buildMediaMap(): Promise<Map<string, FigureMedia[]>> {
-  const allMedia = await db
+/** 只讀取指定模型的照片與影片：不可讀整張表，否則任何帳號塞大量資料都會拖垮所有人的頁面 */
+async function buildMediaMap(figureIds: string[]): Promise<Map<string, FigureMedia[]>> {
+  const mediaByFigure = new Map<string, FigureMedia[]>();
+  if (figureIds.length === 0) return mediaByFigure;
+
+  const rows = await db
     .select()
     .from(figureMedia)
+    .where(inArray(figureMedia.figureId, figureIds))
     .orderBy(asc(figureMedia.sortOrder));
 
-  const mediaByFigure = new Map<string, FigureMedia[]>();
-  for (const m of allMedia) {
+  for (const m of rows) {
     const list = mediaByFigure.get(m.figureId) ?? [];
     list.push({ type: m.type, url: m.url });
     mediaByFigure.set(m.figureId, list);
@@ -86,7 +90,7 @@ export async function getAllFigures(userId: string): Promise<Figure[]> {
     .where(eq(figuresTable.userId, userId))
     .orderBy(desc(figuresTable.createdAt), desc(figuresTable.id));
 
-  const mediaByFigure = await buildMediaMap();
+  const mediaByFigure = await buildMediaMap(rows.map((row) => row.id));
   return rows.map((row) => mapRow(row, mediaByFigure.get(row.id) ?? []));
 }
 
@@ -103,7 +107,7 @@ export async function getUnsoldFigures(userId: string): Promise<Figure[]> {
     )
     .orderBy(asc(figuresTable.createdAt));
 
-  const mediaByFigure = await buildMediaMap();
+  const mediaByFigure = await buildMediaMap(rows.map((row) => row.id));
   return rows.map((row) => mapRow(row, mediaByFigure.get(row.id) ?? []));
 }
 
@@ -123,7 +127,7 @@ export async function getFiguresBySlug(slug: string): Promise<PublicFigure[]> {
     .where(eq(figuresTable.userId, user.id))
     .orderBy(asc(figuresTable.createdAt));
 
-  const mediaByFigure = await buildMediaMap();
+  const mediaByFigure = await buildMediaMap(rows.map((row) => row.id));
   return rows.map((row) => mapPublicRow(row, mediaByFigure.get(row.id) ?? []));
 }
 
@@ -308,18 +312,7 @@ export async function getForSaleFigures(): Promise<ForSaleFigure[]> {
 
   if (rows.length === 0) return [];
 
-  const media = await db
-    .select()
-    .from(figureMedia)
-    .where(inArray(figureMedia.figureId, rows.map((r) => r.figure.id)))
-    .orderBy(asc(figureMedia.sortOrder));
-
-  const mediaByFigure = new Map<string, FigureMedia[]>();
-  for (const m of media) {
-    const list = mediaByFigure.get(m.figureId) ?? [];
-    list.push({ type: m.type, url: m.url });
-    mediaByFigure.set(m.figureId, list);
-  }
+  const mediaByFigure = await buildMediaMap(rows.map((r) => r.figure.id));
 
   return rows.map((r) => ({
     figure: mapPublicRow(r.figure, mediaByFigure.get(r.figure.id) ?? []),

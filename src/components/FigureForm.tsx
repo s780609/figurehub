@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import NameInput from "./NameInput";
 import AutoGrowTextarea from "./AutoGrowTextarea";
 import type { Figure } from "@/data/figures";
+import type { FigureActionResult } from "@/lib/actions";
 import { extractFolderId, listFolderMedia } from "@/lib/gdrive";
 import Spinner from "./Spinner";
 import SubmitButton from "./SubmitButton";
@@ -30,7 +31,8 @@ function parseBidEndTime(s: string): Date | null {
 }
 
 interface Props {
-  action: (formData: FormData) => void;
+  /** 成功時由伺服器跳轉；輸入或數量不符規定時回傳錯誤訊息 */
+  action: (formData: FormData) => Promise<FigureActionResult>;
   figure?: Figure;
   /** 新增時的預填值（例如從預購模型複製） */
   initial?: { name: string; price: number };
@@ -48,7 +50,14 @@ export default function FigureForm({ action, figure, initial }: Props) {
   const [folderUrl, setFolderUrl] = useState(figure?.driveFolderUrl ?? "");
   const [fetching, setFetching] = useState(false);
   const [fetchError, setFetchError] = useState("");
-  const [formError, setFormError] = useState("");
+  // 用物件包住訊息：同樣的錯誤再次發生時也會重新捲動到提示
+  const [formError, setFormError] = useState<{ message: string } | null>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  // 送出鈕在表單最下面，手機上看不到最上面的錯誤提示
+  useEffect(() => {
+    if (formError) errorRef.current?.scrollIntoView({ block: "center" });
+  }, [formError]);
 
   // 出售模式：價格變動時連動成交價格
   const handlePriceChange = (val: string) => {
@@ -129,26 +138,40 @@ export default function FigureForm({ action, figure, initial }: Props) {
     }
   }
 
+  async function submit(formData: FormData) {
+    const err = validate();
+    if (err) {
+      setFormError({ message: err });
+      return;
+    }
+    setFormError(null);
+    formData.set("media", JSON.stringify(mediaList.filter((m) => m.url.trim())));
+    formData.set("driveFolderUrl", folderUrl);
+    formData.set("dealPrice", saleMethod === "出售" ? price : dealPrice);
+    const result = await action(formData);
+    if (result?.error) setFormError({ message: result.error });
+  }
+
   return (
     <form
-      action={async (formData) => {
-        const err = validate();
-        if (err) {
-          setFormError(err);
-          return;
-        }
-        setFormError("");
-        formData.set("media", JSON.stringify(mediaList.filter((m) => m.url.trim())));
-        formData.set("driveFolderUrl", folderUrl);
-        formData.set("dealPrice", saleMethod === "出售" ? price : dealPrice);
-        await action(formData);
+      action={submit}
+      onSubmit={(e) => {
+        // 交給 action 處理的話，React 送出後會清空表單，出錯時填好的內容就不見了；
+        // 改成自己送出可保留內容，SubmitButton 的處理中狀態不受影響
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        startTransition(() => submit(formData));
       }}
       className="space-y-5"
     >
       {/* 錯誤提示 */}
       {formError && (
-        <div className="rounded-lg border border-red-500 bg-red-500/10 px-4 py-3 text-base text-red-500">
-          {formError}
+        <div
+          ref={errorRef}
+          role="alert"
+          className="rounded-lg border border-red-500 bg-red-500/10 px-4 py-3 text-base text-red-500"
+        >
+          {formError.message}
         </div>
       )}
 
