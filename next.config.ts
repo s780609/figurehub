@@ -34,6 +34,13 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=31536000" },
 ];
 
+// 轉送使用者登記的雲端影片：檔案內容不可信任，直接開啟這個網址時不准執行任何程式，
+// 也不讓其他網站嵌入（避免流量被盜連）
+const driveVideoHeaders = [
+  { key: "Content-Security-Policy", value: "default-src 'none'; frame-ancestors 'none'; sandbox" },
+  { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+];
+
 const nextConfig: NextConfig = {
   // 不回傳 X-Powered-By: Next.js，減少技術棧資訊外洩
   poweredByHeader: false,
@@ -54,6 +61,11 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: securityHeaders,
+      },
+      // 同一個標頭以後面的規則為準，所以要放在全站規則之後
+      {
+        source: "/api/drive/video/:path*",
+        headers: driveVideoHeaders,
       },
     ];
   },
