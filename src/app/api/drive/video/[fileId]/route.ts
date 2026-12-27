@@ -69,6 +69,8 @@ export async function GET(
   // 測試分支專用：固定的公開範例檔，不會合進 main
   const PROBES: Record<string, string> = {
     PROBE_h264_sample: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_30MB.mp4",
+    PROBE_h264_sam30: "https://download.samplelib.com/mp4/sample-30s.mp4",
+    PROBE_h264_sintel: "https://media.w3.org/2010/05/sintel/trailer_hd.mp4",
     PROBE_html_sample: "https://example.com/",
   };
   const probeUrl = PROBES[fileId];
@@ -76,6 +78,7 @@ export async function GET(
     return new Response(null, { status: 404 });
   }
 
+  if (probeUrl) console.log("[probe] range", request.headers.get("range"), "->", toUpstreamRange(request.headers.get("range")));
   const upstream = await fetch(
     probeUrl ?? `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&key=${apiKey}`,
     {

@@ -1,16 +1,22 @@
 "use client";
-import { useRef, useState } from "react";
-export default function P() {
+import { useEffect, useRef, useState } from "react";
+const EV = ["loadstart", "loadedmetadata", "canplay", "playing", "seeking", "seeked", "stalled", "ended", "error"];
+function One({ id, points }: { id: string; points: number[] }) {
   const r = useRef<HTMLVideoElement>(null);
   const [log, setLog] = useState("");
-  const steps = useRef([0.9, 0.2, 0.6, 0.97]);
-  const on = (e: { type: string }) => {
-    const v = r.current!;
-    const reqs = performance.getEntriesByType("resource").filter((x) => x.name.includes("/api/drive/video/")).length;
-    setLog((l) => l + `\n${e.type} ${v.videoWidth}x${v.videoHeight} t=${v.currentTime.toFixed(2)}/${v.duration} muted=${v.muted} res=${reqs} err=${v.error?.message ?? "-"}`);
-    if (e.type === "playing") setTimeout(() => { const s = steps.current.shift(); if (s) v.currentTime = v.duration * s; }, 700);
-  };
-  return <div><video ref={r} src="/api/drive/video/PROBE_h264_sample" muted playsInline controls preload="none" style={{ width: 200 }}
-    onLoadedMetadata={on} onPlaying={on} onSeeked={on} onEnded={on} onError={on} />
-    <button onClick={() => r.current?.play()}>PLAY</button><pre>{log}</pre></div>;
+  useEffect(() => {
+    const v = r.current!; const t0 = performance.now(); const left = [...points];
+    const on = (e: Event) => {
+      setLog((l) => l + `${Math.round(performance.now() - t0)}ms ${e.type} ${v.videoWidth}x${v.videoHeight} t=${v.currentTime.toFixed(1)}/${v.duration} ${v.error?.message ?? ""}\n`);
+      if (e.type === "playing") setTimeout(() => { const s = left.shift(); if (s !== undefined) v.currentTime = v.duration * s; }, 800);
+    };
+    EV.forEach((n) => v.addEventListener(n, on));
+    v.src = `/api/drive/video/${id}`; v.play().catch((x) => setLog((l) => l + `play: ${x}\n`));
+    return () => { EV.forEach((n) => v.removeEventListener(n, on)); v.removeAttribute("src"); v.load(); };
+  }, [id, points]);
+  return <div><video ref={r} muted playsInline style={{ width: 160 }} /><pre style={{ fontSize: 11 }}>{id + "\n" + log}</pre></div>;
+}
+const A = [0.85, 0.2, 0.55, 0.97];
+export default function P() {
+  return <div style={{ display: "flex", gap: 12 }}><One id="PROBE_h264_sam30" points={A} /><One id="PROBE_h264_sintel" points={A} /><One id="PROBE_h264_sample" points={A} /></div>;
 }
