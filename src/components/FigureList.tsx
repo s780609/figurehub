@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import type { Figure, SoldStatus, SaleMethod } from "@/data/figures";
+import type { PublicFigure, SoldStatus, SaleMethod } from "@/data/figures";
 import FigureCard from "./FigureCard";
 import SellerFigureTable from "./SellerFigureTable";
 import ViewToggle from "./ViewToggle";
@@ -12,7 +12,7 @@ import { useViewMode, showView } from "@/lib/useViewMode";
 type SoldFilter = SoldStatus | "all";
 type SaleFilter = SaleMethod | "all";
 
-export default function FigureList({ figures, basePath = "" }: { figures: Figure[]; basePath?: string }) {
+export default function FigureList({ figures, basePath = "" }: { figures: PublicFigure[]; basePath?: string }) {
   const searchParams = useSearchParams();
 
   const [soldFilter, setSoldFilter] = useState<SoldFilter>(() => {

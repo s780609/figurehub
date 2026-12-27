@@ -33,10 +33,12 @@ export interface Figure {
   driveFolderUrl?: string;
 }
 
-function mapRow(row: typeof figuresTable.$inferSelect, media: FigureMedia[]): Figure {
+/** 公開頁用的模型：不含雲端資料夾連結與使用者 ID，傳給瀏覽器的資料會出現在網頁原始碼裡 */
+export type PublicFigure = Omit<Figure, "userId" | "driveFolderUrl">;
+
+function mapPublicRow(row: typeof figuresTable.$inferSelect, media: FigureMedia[]): PublicFigure {
   return {
     id: row.id,
-    userId: row.userId ?? undefined,
     name: row.name,
     price: row.price,
     condition: row.condition,
@@ -49,6 +51,14 @@ function mapRow(row: typeof figuresTable.$inferSelect, media: FigureMedia[]): Fi
     soldStatus: row.soldStatus,
     media,
     description: row.description ?? undefined,
+  };
+}
+
+/** 完整資料：只給後台與伺服器端使用，不可直接傳給公開頁的 client component */
+function mapRow(row: typeof figuresTable.$inferSelect, media: FigureMedia[]): Figure {
+  return {
+    ...mapPublicRow(row, media),
+    userId: row.userId ?? undefined,
     driveFolderUrl: row.driveFolderUrl ?? undefined,
   };
 }
@@ -98,7 +108,7 @@ export async function getUnsoldFigures(userId: string): Promise<Figure[]> {
 }
 
 /** 前台用：依 slug 取得某使用者的所有模型 */
-export async function getFiguresBySlug(slug: string): Promise<Figure[]> {
+export async function getFiguresBySlug(slug: string): Promise<PublicFigure[]> {
   const [user] = await db
     .select()
     .from(users)
@@ -114,7 +124,7 @@ export async function getFiguresBySlug(slug: string): Promise<Figure[]> {
     .orderBy(asc(figuresTable.createdAt));
 
   const mediaByFigure = await buildMediaMap();
-  return rows.map((row) => mapRow(row, mediaByFigure.get(row.id) ?? []));
+  return rows.map((row) => mapPublicRow(row, mediaByFigure.get(row.id) ?? []));
 }
 
 /** 公開頁需要的使用者欄位：不含 email、googleId 等個資，避免不小心傳到瀏覽器 */
@@ -280,7 +290,7 @@ export async function getSoldFigures(
 }
 
 export interface ForSaleFigure {
-  figure: Figure;
+  figure: PublicFigure;
   sellerSlug: string;
 }
 
@@ -312,7 +322,7 @@ export async function getForSaleFigures(): Promise<ForSaleFigure[]> {
   }
 
   return rows.map((r) => ({
-    figure: mapRow(r.figure, mediaByFigure.get(r.figure.id) ?? []),
+    figure: mapPublicRow(r.figure, mediaByFigure.get(r.figure.id) ?? []),
     sellerSlug: r.sellerSlug,
   }));
 }
