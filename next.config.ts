@@ -7,10 +7,9 @@ const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://vercel.live",
   "style-src 'self' 'unsafe-inline'",
-  "connect-src 'self' https://drive.usercontent.google.com https://vercel.live https://va.vercel-scripts.com",
+  "connect-src 'self' https://vercel.live https://va.vercel-scripts.com",
   "frame-src 'self' https://drive.google.com https://vercel.live",
   "font-src 'self' data:",
-  "media-src 'self' https://drive.usercontent.google.com https://www.googleapis.com https://*.googleusercontent.com",
   "img-src 'self' data: https: blob:",
   // 禁止 <object>/<embed> 等外掛內容
   "object-src 'none'",

@@ -66,12 +66,18 @@ export async function GET(
   const apiKey = process.env.GOOGLE_API_KEY;
   if (!apiKey) return new Response(null, { status: 500 });
 
-  if (!(await isFigureVideo(fileId))) {
+  // 測試分支專用：固定的公開範例檔，不會合進 main
+  const PROBES: Record<string, string> = {
+    PROBE_h264_sample: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_30MB.mp4",
+    PROBE_html_sample: "https://example.com/",
+  };
+  const probeUrl = PROBES[fileId];
+  if (!probeUrl && !(await isFigureVideo(fileId))) {
     return new Response(null, { status: 404 });
   }
 
   const upstream = await fetch(
-    `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&key=${apiKey}`,
+    probeUrl ?? `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&key=${apiKey}`,
     {
       headers: {
         Range: toUpstreamRange(request.headers.get("range")),
