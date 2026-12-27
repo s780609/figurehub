@@ -2,6 +2,7 @@ import Link from "next/link";
 import { safeJsonLd } from "@/lib/validation";
 import type { Figure } from "@/data/figures";
 import PhotoGallery from "@/components/PhotoGallery";
+import FigureVideo from "@/components/FigureVideo";
 import ContactBar from "@/components/ContactBar";
 import { getSellerMessengerUrl } from "@/lib/sellerContact";
 import { conditionColor, BOX_COLORS, saleMethodColor, soldStatusColor } from "@/lib/badgeColors";
@@ -162,19 +163,7 @@ export default function FigureDetail({ figure, seller, backHref, backLabel }: Pr
       {videos.length > 0 && (
         <div className="mb-6 grid gap-4">
           {videos.map((m, i) => (
-            <div
-              key={i}
-              className="relative w-full overflow-hidden rounded-lg border border-[var(--card-border)]"
-              style={{ paddingBottom: "56.25%" }}
-            >
-              <iframe
-                src={m.url}
-                title={`${figure.name} 影片 ${i + 1}`}
-                className="absolute inset-0 h-full w-full"
-                allow="autoplay; fullscreen"
-                allowFullScreen
-              />
-            </div>
+            <FigureVideo key={i} url={m.url} title={`${figure.name} 影片 ${i + 1}`} />
           ))}
         </div>
       )}
