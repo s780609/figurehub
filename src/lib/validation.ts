@@ -1,4 +1,5 @@
 import { defaultDealDate } from "@/lib/dealDate";
+import { toStoredMediaUrl } from "@/lib/gdrive";
 
 /**
  * 伺服器端輸入驗證。
@@ -77,16 +78,18 @@ function parseMedia(raw: string): { type: (typeof MEDIA_TYPES)[number]; url: str
   if (!Array.isArray(parsed)) throw new ValidationError("媒體資料格式錯誤");
   if (parsed.length > MAX_MEDIA) throw new ValidationError(`照片/影片最多 ${MAX_MEDIA} 個`);
 
-  return parsed.map((m) => {
+  return parsed.map((m, i) => {
     const type = (m as { type?: unknown })?.type;
     const url = (m as { url?: unknown })?.url;
     if (typeof type !== "string" || !(MEDIA_TYPES as readonly string[]).includes(type)) {
       throw new ValidationError("媒體類型不正確");
     }
-    if (typeof url !== "string" || !isSafeUrl(url.trim())) {
-      throw new ValidationError("照片/影片網址必須是 https 開頭");
+    const mediaType = type as (typeof MEDIA_TYPES)[number];
+    const storedUrl = typeof url === "string" ? toStoredMediaUrl(mediaType, url.trim()) : null;
+    if (!storedUrl) {
+      throw new ValidationError(`第 ${i + 1} 個照片/影片不是 Google 雲端硬碟的檔案連結`);
     }
-    return { type: type as (typeof MEDIA_TYPES)[number], url: url.trim() };
+    return { type: mediaType, url: storedUrl };
   });
 }
 

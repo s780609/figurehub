@@ -36,6 +36,25 @@ export function toImageUrl(fileId: string): string {
 }
 
 /**
+ * 把 Google Drive 檔案連結轉成要儲存的固定格式，不是 Drive 檔案連結時回傳 null。
+ * 只取檔案 ID 重組網址：任何登入者都能填寫，不可讓公開頁載入其他網站的圖片（對方會看到訪客 IP）。
+ */
+export function toStoredMediaUrl(type: DriveFile["type"], input: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(input);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || url.hostname !== "drive.google.com") return null;
+
+  const fileId = url.pathname.match(/^\/file\/(?:u\/\d+\/)?d\/([^/]+)/)?.[1] ?? url.searchParams.get("id");
+  if (!fileId || !/^[A-Za-z0-9_-]{10,100}$/.test(fileId)) return null;
+
+  return type === "image" ? toImageUrl(fileId) : `https://drive.google.com/file/d/${fileId}/preview`;
+}
+
+/**
  * 後台縮圖用的小尺寸網址：只改 Google Drive thumbnail 的 sz 參數，其他網址原樣回傳
  */
 export function toThumbUrl(url: string, width = 400): string {
