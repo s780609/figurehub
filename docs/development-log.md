@@ -1,5 +1,21 @@
 # FigureHub 開發紀錄
 
+## 2026-12-27
+
+### fix(figure): 影片預設靜音，手機點了看得到完整畫面
+
+**變更檔案**
+- `src/components/FigureVideo.tsx`（新增）
+- `src/app/api/drive/video/[fileId]/route.ts`（新增）
+- `src/components/FigureDetail.tsx`
+
+**內容**
+- 原因：影片原本用 Google Drive 的嵌入播放器，預設開聲音，網站無法從外部靜音；直式影片又放在 16:9 的框裡，手機一點就被它的控制列與暗色遮罩蓋住。
+- 改用瀏覽器內建的 `<video>`：預設靜音（`muted`）、在頁面內播放（`playsInline`），點了才下載。框依預覽圖判斷直式 9:16 或橫式 16:9，最高 75svh。
+- 影片由 `/api/drive/video/[fileId]` 轉送 Drive 原檔並支援 Range（iPhone Safari 播放與跳轉需要）。Drive 下載網址禁止其他網站嵌入，API 網址會暴露 API Key，所以不能直接給前端。只轉送 `figure_media` 裡登記的影片。
+- 影片是 iPhone 的 HEVC 原檔，不支援的瀏覽器會自動換回 Drive 播放器（框已改為直式，但會有聲音）。
+- 注意：影片流量會經過 Vercel，計入方案的傳輸用量（每支約 15–100 MB）。
+
 ## 2026-12-24
 
 ### feat(mobile): 四個小修（標籤、成交價、預購排序、手機表格）
