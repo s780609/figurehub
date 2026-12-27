@@ -36,18 +36,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // 不回傳 X-Powered-By: Next.js，減少技術棧資訊外洩
   poweredByHeader: false,
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "drive.google.com",
-      },
-      {
-        protocol: "https",
-        hostname: "lh3.googleusercontent.com",
-      },
-    ],
-  },
+  // 照片直接由 Google 提供，網站沒有使用 next/image；關閉 /_next/image，避免被外人用掉免費額度
+  images: { unoptimized: true },
   async headers() {
     return [
       {
