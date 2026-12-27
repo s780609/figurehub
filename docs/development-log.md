@@ -2,6 +2,24 @@
 
 ## 2026-12-27
 
+### security: 全面檢查後的五項修正
+
+**變更檔案**
+- `src/data/figures.ts`、`src/lib/actions.ts`、`src/components/FigureForm.tsx`
+- `src/lib/validation.ts`、`src/lib/gdrive.ts`
+- `next.config.ts`、`scripts/export-csv.ts`
+- `package.json`、`package-lock.json`
+
+**內容**
+- 賣場頁、後台與刊登文章只讀取當頁模型的照片，不再讀整張 `figure_media`。原本任何帳號塞大量資料，就會超過 Neon 單次 64 MB 的回應上限，讓所有人的頁面打不開。
+- 每個帳號上限改為 500 筆模型（原本 3,000）、照片加影片共 10,000 個；單筆模型維持 100 個。已超過上限的人仍可儲存沒有增加數量的修改。
+- 模型表單輸入或數量不符規定時，在表單顯示訊息並保留填好的內容；原本會跳到錯誤頁。`createFigure`、`updateFigure` 失敗時回傳 `{ error }`。
+- 照片與影片只收 `drive.google.com` 的檔案連結，取出檔案 ID 後由後端重組成固定網址再儲存；公開頁不會載入其他網站的圖片。手動貼上的分享連結會自動轉換。
+- 關閉 `/_next/image`（`images.unoptimized`）：網站沒有使用 `next/image`，但任何人都能拿它縮圖、用掉免費額度。
+- `npm run export:csv`：開頭是 `=`、`+`、`-`、`@`（含全形）的文字前面加上 `'`，避免 Excel 當成公式執行。用程式讀回時要去掉這個 `'`。
+- 更新 `next` 16.5.3（含 12/15 安全更新）與 `es-toolkit` 1.54.0。`npm audit` 當時沒有列出 Next.js 這批漏洞，不能只靠它判斷。
+- 沒有資料庫結構變更。
+
 ### feat(figure): 影片改為截圖，點了另開 Google 雲端硬碟
 
 **變更檔案**
