@@ -2,6 +2,21 @@
 
 ## 2026-12-27
 
+### feat(figure): 影片改為截圖，點了另開 Google 雲端硬碟
+
+**變更檔案**
+- `src/components/FigureVideo.tsx`、`src/lib/gdrive.ts`
+- `next.config.ts`
+- `src/app/api/drive/video/[fileId]/route.ts`、`src/lib/videoBudget.ts`（刪除）
+
+**內容**
+- 詳情頁的影片只顯示截圖與播放鈕，點了用新分頁開啟 Google 雲端硬碟的影片頁。影片不再經過 Vercel，不計入傳輸用量，也不需要 API Key。
+- 代價：Drive 播放器會有聲音，網站無法預設靜音；買家會離開網站觀看（原分頁保留）。
+- 連結只用檔案 ID 組成 `https://drive.google.com/file/d/<ID>/view`，不直接使用登記的網址（任何登入者都能填寫）。讀不出 ID 時只顯示說明、不給連結；截圖載入失敗時仍保留播放鈕與連結。
+- 框依截圖判斷直式 9:16 或橫式 16:9，最高 75svh。
+- 移除站內播放器、影片轉送路徑、流量上限與該路徑的標頭；CSP 的 `frame-src` 不再允許 `drive.google.com`。先前建議的 Vercel 防火牆限流也不需要了。
+- 測過不用金鑰、讓瀏覽器直接播放 Drive 下載網址：Google 對其他網站嵌入的請求一律回 403，不可行。
+
 ### security: 影片轉送路徑與公開頁資料修正
 
 **變更檔案**
